@@ -1,8 +1,6 @@
 # Travian Kingdoms — lokální dashboard
 
-Stabilní lokální český dashboard založený na záloze z 2026-12-16, doplněný o doporučení obchodních zásilek mezi vlastními vesnicemi.
-
-Repozitář obsahuje pouze runtime dashboardu, userscript, oficiální ikony surovin a tento návod. Neobsahuje testy, herní databáze, zálohy, virtuální prostředí ani vývojové poznámky.
+Stabilní lokální český dashboard.
 
 ## Funkce
 
