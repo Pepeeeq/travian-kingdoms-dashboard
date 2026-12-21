@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lokální živý přehled účtu Travian Kingdoms, surovin, staveb, obchodníků a pohybů vojsk.">
+  <title>Travian Kingdoms – lokální přehled</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b64be'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='28' font-weight='700' fill='white'%3ETK%3C/text%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"] } } } };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0b0f17;
+      --surface: #111827;
+      --surface-raised: #182235;
+      --surface-hover: #202c42;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #efefef;
+      --muted: #9ca3af;
+      --wood: #338ced;
+      --clay: #e76624;
+      --iron: #00a888;
+      --crop: #d28e05;
+      --good: #0aac23;
+      --warning: #fbb315;
+      --serious: #f18a59;
+      --critical: #dc3c3d;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--page); }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 20% -10%, #172554 0, transparent 32rem), var(--page); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .55; }
+    button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid #84b9f3; outline-offset: 3px; }
+    .panel { background: rgba(17, 24, 39, .94); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .16); }
+    .muted { color: var(--muted); }
+    .small { font-size: .8125rem; line-height: 1.35; }
+    .tiny { font-size: .75rem; line-height: 1.3; }
+    .heading { font-weight: 700; letter-spacing: -.02em; }
+    .number { font-variant-numeric: tabular-nums; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: .65rem 1rem; border-radius: 10px; border: 1px solid var(--border); font-weight: 650; transition: background .16s ease, transform .16s ease; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { color: #fff; background: #1b64be; border-color: #338ced; }
+    .button-primary:hover { background: #2370cd; }
+    .button-danger { color: #fecaca; background: rgba(220, 60, 61, .10); border-color: rgba(220, 60, 61, .42); }
+    .button-danger:hover { background: rgba(220, 60, 61, .18); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: var(--critical); }
+    .status-dot.online { background: var(--good); box-shadow: 0 0 0 4px rgba(10, 172, 35, .12); }
+    .status-badge { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: .8125rem; font-weight: 650; }
+    .metric { padding: .5rem .75rem; min-width: 0; }
+    .metric .resource-mark { width: 22px; height: 22px; }
+    .metric-value { margin-top: .15rem; font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.15; font-weight: 700; letter-spacing: -.035em; overflow-wrap: anywhere; }
+    .resource-key { display: inline-flex; align-items: center; gap: .5rem; color: var(--text); font-size: .875rem; font-weight: 650; }
+    .resource-mark { width: 28px; height: 28px; flex: 0 0 auto; background: center / contain no-repeat; }
+    .resource-wood .resource-mark { background-image: url("/static/icons/wood.png"); }
+    .resource-clay .resource-mark { background-image: url("/static/icons/clay.png"); }
+    .resource-iron .resource-mark { background-image: url("/static/icons/iron.png"); }
+    .resource-crop .resource-mark { background-image: url("/static/icons/crop.png"); }
+    .resource-wood { --resource-color: var(--wood); --resource-track: rgba(51, 140, 237, .15); }
+    .resource-clay { --resource-color: var(--clay); --resource-track: rgba(231, 102, 36, .15); }
+    .resource-iron { --resource-color: var(--iron); --resource-track: rgba(0, 168, 136, .15); }
+    .resource-crop { --resource-color: var(--crop); --resource-track: rgba(210, 142, 5, .16); }
+    .meter { height: 8px; width: 100%; overflow: hidden; background: rgba(10, 172, 35, .15); border-radius: 4px; }
+    .meter-fill { height: 100%; width: 0; background: var(--good); border-radius: 0 4px 4px 0; transition: width .35s linear, background .2s ease; }
+    .resource-overflow .meter { background: rgba(220, 60, 61, .15); }
+    .resource-overflow .meter-fill { background: var(--critical); }
+    .resource-card { padding: 1rem; min-width: 0; }
+    .resource-amount { margin-top: .6rem; font-size: 1.45rem; font-weight: 700; letter-spacing: -.025em; }
+    .resource-line { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+    .resource-live { min-height: 1.3em; }
+    .alert-shell { padding: .85rem 1rem; border-left: 4px solid var(--border); }
+    .alert-shell.warning { border-left-color: var(--warning); }
+    .alert-shell.critical { border-left-color: var(--critical); }
+    .alert-shell.good { border-left-color: var(--good); }
+    .alert-item { display: flex; align-items: flex-start; gap: .7rem; padding: .4rem 0; }
+    .alert-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem; font-weight: 800; }
+    .alert-item.warning .alert-icon { color: var(--warning); }
+    .alert-item.critical .alert-icon { color: var(--serious); }
+    .alert-item.good .alert-icon { color: #53c556; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .section-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .section-subtitle { margin: .25rem 0 0; color: var(--muted); font-size: .8125rem; }
+    .village-card { padding: 1.1rem; }
+    .village-card h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .5rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); font-size: .72rem; font-weight: 650; white-space: nowrap; }
+    .badge-warning { color: #fde68a; border-color: rgba(251, 179, 21, .38); background: rgba(251, 179, 21, .08); }
+    .badge-critical { color: #fecaca; border-color: rgba(220, 60, 61, .42); background: rgba(220, 60, 61, .09); }
+    .badge-good { color: #bbf7d0; border-color: rgba(10, 172, 35, .42); background: rgba(10, 172, 35, .09); }
+    .building-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: .65rem; }
+    .building { min-height: 112px; padding: .75rem; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 10px; }
+    .building.queued { border-color: rgba(251, 179, 21, .55); box-shadow: inset 0 0 0 1px rgba(251, 179, 21, .10); }
+    .queue-free-finish { border-left: 3px solid var(--good); padding-left: .65rem; }
+    .building-name { margin-top: .4rem; font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
+    .building-level { margin-top: .3rem; color: var(--muted); font-size: .8rem; }
+    .list-row { padding: .85rem 0; border-top: 1px solid var(--border); }
+    .list-row:first-child { border-top: 0; padding-top: 0; }
+    .list-row:last-child { padding-bottom: 0; }
+    .movement { border-left: 4px solid #64748b; padding-left: .85rem; }
+    .movement.attack { border-left-color: var(--critical); }
+    .movement.raid { border-left-color: var(--serious); }
+    .movement.reinforcement { border-left-color: var(--good); }
+    .movement.trade { border-left-color: var(--wood); }
+    .movement.return { border-left-color: #9887ef; }
+    .movement-title { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; font-weight: 650; }
+    .search { width: 100%; min-height: 44px; padding: .7rem .85rem; color: var(--text); background: var(--page); border: 1px solid var(--border); border-radius: 10px; }
+    .search::placeholder { color: #8b96a8; }
+    .debug-item { overflow: hidden; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 10px; }
+    .debug-item summary { cursor: pointer; padding: .8rem; list-style-position: inside; overflow-wrap: anywhere; }
+    .debug-item pre { max-height: 520px; margin: 0; padding: 1rem; overflow: auto; color: #d1d5db; background: #0b0f17; border-top: 1px solid var(--border); font: .78rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty { padding: 1.25rem; text-align: center; color: var(--muted); border: 1px dashed rgba(255,255,255,.16); border-radius: 10px; }
+    .toast-region { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: grid; gap: .6rem; width: min(390px, calc(100vw - 2rem)); }
+    .toast { padding: .85rem 1rem; background: #182235; border: 1px solid var(--border); border-left: 4px solid var(--good); border-radius: 10px; box-shadow: 0 14px 35px rgba(0,0,0,.35); }
+    .toast.error { border-left-color: var(--critical); }
+    .content { min-width: 0; }
+    .account-summary { display: grid; grid-template-columns: 5fr 4fr; gap: 1rem; align-items: start; }
+    .account-summary > section { min-width: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+    .stock-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1rem; }
+    .overview-table { overflow: hidden; }
+    .overview-row { display: grid; grid-template-columns: minmax(145px, 1.35fr) repeat(4, minmax(110px, 1fr)) minmax(82px, .65fr) minmax(70px, .55fr); gap: .75rem; align-items: center; padding: .65rem .85rem; border-top: 1px solid var(--border); }
+    .overview-row:first-child { border-top: 0; }
+    .overview-header { padding-block: .55rem; color: var(--muted); background: rgba(255, 255, 255, .025); font-size: .75rem; font-weight: 650; }
+    .overview-head-resource { display: flex; align-items: center; gap: .35rem; }
+    .overview-head-resource .resource-mark { width: 23px; height: 23px; }
+    .overview-village { min-width: 0; }
+    .overview-village-button { max-width: 100%; padding: 0; overflow: hidden; color: var(--text); background: none; border: 0; font-weight: 700; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .overview-village-button:hover { color: #84b9f3; text-decoration: underline; }
+    .overview-resource { min-width: 0; }
+    .overview-resource-main { display: flex; align-items: center; gap: .4rem; }
+    .overview-resource .resource-mark { width: 27px; height: 27px; }
+    .overview-resource-values { min-width: 0; white-space: nowrap; }
+    .overview-resource-amount { font-size: .88rem; font-weight: 700; }
+    .overview-resource-capacity { color: var(--muted); font-size: .7rem; }
+    .overview-resource .meter { height: 5px; margin-top: .3rem; }
+    .overview-production { margin-top: .2rem; font-size: .72rem; text-align: right; }
+    .overview-production.positive { color: #86c96f; }
+    .overview-production.negative { color: #f18a89; }
+    .overview-meta { font-size: .78rem; }
+    .optimizer-panel { margin-bottom: 1rem; padding: .75rem .85rem; }
+    .optimizer-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem .75rem; margin-bottom: .55rem; }
+    .optimizer-head h2 { margin: 0; font-size: 1rem; }
+    .optimizer-row { display: grid; grid-template-columns: minmax(190px, 1.25fr) minmax(82px, .55fr) minmax(250px, 1.15fr) minmax(150px, .75fr) minmax(85px, .45fr); gap: .75rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--border); }
+    .optimizer-identity { min-width: 0; }
+    .optimizer-building { display: flex; align-items: center; gap: .45rem; font-weight: 700; }
+    .optimizer-building .resource-mark { width: 24px; height: 24px; }
+    .optimizer-village { padding: 0; color: #b6c0d0; background: none; border: 0; font-size: .75rem; text-align: left; }
+    .optimizer-village:hover { color: #84b9f3; text-decoration: underline; }
+    .optimizer-delta { color: #86c96f; font-weight: 700; }
+    .optimizer-costs { display: flex; flex-wrap: wrap; gap: .25rem .65rem; }
+    .optimizer-cost { display: inline-flex; align-items: center; gap: .2rem; font-size: .75rem; white-space: nowrap; }
+    .optimizer-cost .resource-mark { width: 17px; height: 17px; }
+    .optimizer-time { font-size: .75rem; line-height: 1.45; }
+    .optimizer-roi { font-weight: 700; white-space: nowrap; }
+    .optimizer-method { margin-top: .55rem; color: var(--muted); font-size: .75rem; overflow-wrap: anywhere; }
+    .optimizer-method summary { cursor: pointer; }
+    .optimizer-method > :not(summary) { margin-top: .45rem; }
+    .optimizer-warning { margin-bottom: .55rem; color: #fde68a; font-size: .8rem; }
+    .optimizer-expansion { display: grid; gap: .35rem; }
+    .transport-row { display: grid; grid-template-columns: minmax(210px, 1.3fr) minmax(130px, .7fr) minmax(130px, .65fr) minmax(200px, 1fr); gap: .75rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--border); }
+    .transport-route { min-width: 0; font-weight: 650; }
+    .transport-route button { padding: 0; color: #b6c0d0; background: none; border: 0; text-align: left; }
+    .transport-route button:hover { color: #84b9f3; text-decoration: underline; }
+    .transport-benefit { color: #86c96f; font-size: .8rem; }
+    @media (max-width: 800px) { .transport-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .transport-row { grid-template-columns: 1fr; } }
+    .resource-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+    .overflow-x { overflow-x: auto; }
+    @media (max-width: 1250px) {
+      .account-summary { grid-template-columns: 1fr; }
+      .optimizer-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-header { display: none; }
+      .overview-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .overview-village { grid-column: 1 / 3; grid-row: 1; }
+      .overview-resource { grid-row: 2; }
+      .overview-meta { grid-row: 1; }
+      .overview-meta.merchants { grid-column: 3; }
+      .overview-meta.queue { grid-column: 4; }
+    }
+    @media (max-width: 1100px) {
+      .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 800px) {
+      .two-column { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .resource-grid { grid-template-columns: 1fr; }
+      .building-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .optimizer-row { grid-template-columns: 1fr; }
+      .overview-village { grid-column: 1 / -1; }
+      .overview-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-resource { grid-row: auto; }
+      .overview-meta { grid-row: 2; }
+      .overview-meta.merchants { grid-column: 1; }
+      .overview-meta.queue { grid-column: 2; }
+      .section-head { flex-direction: column; }
+      .header-actions { width: 100%; }
+      .header-actions .button { flex: 1; padding-inline: .65rem; font-size: .8rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+    @media (forced-colors: active) {
+      .meter-fill { background: repeating-linear-gradient(45deg, CanvasText 0 2px, transparent 2px 4px); }
+      .building.queued { border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <header hidden class="border-b border-white/10 bg-slate-950/75 backdrop-blur">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-blue-600/20 border border-blue-400/30 font-black text-blue-200" aria-hidden="true">TK</span>
+            <div>
+              <h1 class="heading text-xl sm:text-2xl">Travian Kingdoms</h1>
+              <p class="muted small">Lokální přehled a optimalizace účtu</p>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions flex flex-wrap items-center gap-2">
+          <button id="mock-button" class="button button-primary" type="button" title="Nahradí aktuální data třemi ukázkovými vesnicemi">Načíst ukázková data</button>
+          <button id="reset-button" class="button button-danger" type="button" title="Trvale odstraní všechna uložená data z lokální databáze">Vymazat data</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4">
+        <span id="connection-badge" class="status-badge" role="status" aria-live="polite"><span id="connection-dot" class="status-dot" aria-hidden="true"></span><span id="connection-text">Odpojeno</span></span>
+        <span id="last-packet" class="muted small">Poslední paket: zatím žádný</span>
+        <span id="reconnect-info" class="muted small" aria-live="polite"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
+    <div class="account-summary">
+    <section aria-label="Souhrn účtu">
+      <div class="summary-grid">
+        <div class="panel metric resource-wood"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Dřevo/h</div><div id="total-wood" class="metric-value number">0</div></div>
+        <div class="panel metric resource-clay"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Hlína/h</div><div id="total-clay" class="metric-value number">0</div></div>
+        <div class="panel metric resource-iron"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Železo/h</div><div id="total-iron" class="metric-value number">0</div></div>
+        <div class="panel metric resource-crop"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Obilí/h</div><div id="total-crop" class="metric-value number">0</div></div>
+        <div class="panel metric"><div class="small muted">Obchodníci</div><div id="total-merchants" class="metric-value number">0 / 0</div><div class="tiny muted">volní / celkem</div></div>
+      </div>
+    </section>
+
+    <section aria-label="Zásoby ve skladech">
+      <div class="summary-grid stock-grid">
+        <div class="panel metric resource-wood"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Dřevo</div><div id="stock-wood" class="metric-value number">0</div></div>
+        <div class="panel metric resource-clay"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Hlína</div><div id="stock-clay" class="metric-value number">0</div></div>
+        <div class="panel metric resource-iron"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Železo</div><div id="stock-iron" class="metric-value number">0</div></div>
+        <div class="panel metric resource-crop"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Obilí</div><div id="stock-crop" class="metric-value number">0</div></div>
+      </div>
+    </section>
+    </div>
+
+    <section class="mt-4" aria-label="Důležitá upozornění">
+      <div id="alerts" class="panel alert-shell" aria-live="polite"><div class="alert-item"><span class="alert-icon" aria-hidden="true">i</span><div><strong>Čekám na data ze hry</strong><div class="small muted">Po přijetí prvního paketu se zde objeví důležitá upozornění.</div></div></div></div>
+    </section>
+
+    <div class="mt-5">
+      <div id="content" class="content" aria-live="off"></div>
+    </div>
+  </main>
+
+  <footer hidden class="max-w-[1600px] mx-auto px-6 pb-6 muted tiny">
+    Zásoby a časovače se přepočítávají každou sekundu. Přesné hodnoty se aktualizují po každém zachyceném paketu.
+  </footer>
+  <div id="toasts" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript><div class="panel m-4 p-4">Pro zobrazení živého dashboardu je nutné povolit JavaScript.</div></noscript>
+
+  <script>
+    "use strict";
+
+    const RESOURCE_KEYS = ["wood", "clay", "iron", "crop"];
+    const RESOURCE_NAMES = { wood: "Dřevo", clay: "Hlína", iron: "Železo", crop: "Obilí" };
+    const MOVEMENT_NAMES = {
+      attack: "Útok", raid: "Loupež", reinforcement: "Posily", trade: "Přeprava surovin",
+      return: "Návrat", adventure: "Dobrodružství", settle: "Osídlení", other: "Jiný pohyb"
+    };
+    const DIRECTION_NAMES = { incoming: "Příchozí", outgoing: "Odchozí", internal: "Uvnitř účtu", unknown: "Neurčený směr" };
+    const EMPTY_STATE = {
+      server_time: null, last_packet: null, villages: [], raw_entities: [],
+      optimizer: { status: "insufficient_data", recommendations: [], blocked: [], expansion: [], issues: [], limitations: [], candidate_count: 0 },
+      stats: { total_production: { wood: 0, clay: 0, iron: 0, crop: 0 }, merchants_free: 0, merchants_total: 0 }
+    };
+    const numberFormatter = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
+    const decimalFormatter = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
+    const dateFormatter = new Intl.DateTimeFormat("cs-CZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+    let appState = EMPTY_STATE;
+    let selectedView = "overview";
+    let selectedVillageId = null;
+    let socket = null;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let reconnectCountdownTimer = null;
+    let stateRequestRunning = false;
+    let actionRunning = false;
+    let lastAlertSignature = "";
+    let debugQuery = "";
+    let lastFreeFinishSignature = null;
+
+    const content = document.getElementById("content");
+    const alerts = document.getElementById("alerts");
+    const mockButton = document.getElementById("mock-button");
+    const resetButton = document.getElementById("reset-button");
+
+    function finite(value, fallback = 0) {
+      const result = Number(value);
+      return Number.isFinite(result) ? result : fallback;
+    }
+
+    function list(value) { return Array.isArray(value) ? value : []; }
+    function object(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+    function text(value, fallback = "—") { return value === null || value === undefined || value === "" ? fallback : String(value); }
+    function formatNumber(value) { return numberFormatter.format(finite(value)); }
+    function formatProduction(value) { return `${finite(value) > 0 ? "+" : ""}${decimalFormatter.format(finite(value))}`; }
+    function formatDate(value) {
+      const stamp = finite(value, NaN);
+      return Number.isFinite(stamp) && stamp > 0 ? dateFormatter.format(new Date(stamp * 1000)) : "neznámý čas";
+    }
+    function coordinates(village) { return `(${text(village.x, "?")}|${text(village.y, "?")})`; }
+    function villageById(id) { return list(appState.villages).find(village => String(village.id) === String(id)); }
+    function movementName(type) { return MOVEMENT_NAMES[type] || "Jiný pohyb"; }
+    function directionName(direction) { return DIRECTION_NAMES[direction] || DIRECTION_NAMES.unknown; }
+
+    function h(tag, className, ...children) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      for (const child of children.flat()) {
+        if (child === null || child === undefined) continue;
+        element.append(child instanceof Node ? child : document.createTextNode(String(child)));
+      }
+      return element;
+    }
+
+    function attributes(element, values) {
+      for (const [key, value] of Object.entries(values)) {
+        if (value === null || value === undefined) continue;
+        element.setAttribute(key, String(value));
+      }
+      return element;
+    }
+
+    function section(title, subtitle = "") {
+      const wrapper = h("section", "panel p-4 sm:p-5");
+      const head = h("div", "section-head");
+      const titles = h("div", "", h("h2", "section-title", title));
+      if (subtitle) titles.append(h("p", "section-subtitle", subtitle));
+      head.append(titles);
+      wrapper.append(head);
+      return { wrapper, head };
+    }
+
+    function toast(message, isError = false) {
+      const item = h("div", `toast${isError ? " error" : ""}`, message);
+      document.getElementById("toasts").append(item);
+      window.setTimeout(() => item.remove(), isError ? 8000 : 4500);
+    }
+
+    function duration(totalSeconds) {
+      const seconds = Math.max(0, Math.ceil(finite(totalSeconds)));
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const rest = seconds % 60;
+      return [hours, minutes, rest].map(value => String(value).padStart(2, "0")).join(":");
+    }
+
+    function currentResource(resource, nowSeconds) {
+      const data = object(resource);
+      const base = Math.max(0, finite(data.amount));
+      const production = finite(data.production);
+      const capacity = Math.max(0, finite(data.capacity));
+      const updatedAt = finite(data.updated_at, finite(appState.server_time, nowSeconds));
+      const elapsed = Math.max(0, nowSeconds - updatedAt);
+      let amount = base + production * elapsed / 3600;
+      amount = Math.max(0, amount);
+      if (capacity > 0) amount = Math.min(capacity, amount);
+      return { amount, production, capacity, elapsed };
+    }
+
+    function overflowSeconds(resource, nowSeconds) {
+      const current = currentResource(resource, nowSeconds);
+      if (current.capacity <= 0 || current.production <= 0) return null;
+      if (current.amount >= current.capacity) return 0;
+      return (current.capacity - current.amount) * 3600 / current.production;
+    }
+
+    function resourceCard(village, key, compact = false) {
+      const resource = object(object(village.resources)[key]);
+      const card = h("div", `${compact ? "" : "panel "}resource-card resource-${key}`);
+      const initial = currentResource(resource, Date.now() / 1000);
+      const header = h("div", "resource-line");
+      header.append(h("div", "resource-key", h("span", "resource-mark"), RESOURCE_NAMES[key]));
+      header.append(h("span", "small muted number", `${formatProduction(initial.production)}/h`));
+      card.append(header);
+      const amount = h("div", compact ? "resource-amount number !text-lg" : "resource-amount number", "0");
+      amount.dataset.resourceAmount = "";
+      card.append(amount);
+      const meter = attributes(h("div", "meter mt-2", h("div", "meter-fill")), {
+        role: "progressbar", tabindex: "0", "aria-label": `Zásoby: ${RESOURCE_NAMES[key]}`,
+        "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0"
+      });
+      meter.dataset.resourceMeter = "";
+      card.append(meter);
+      const details = h("div", "flex justify-between gap-2 mt-2 tiny muted");
+      const capacityAmount = h("span", "", "0");
+      capacityAmount.dataset.resourceCapacityAmount = "";
+      details.append(h("span", "number", capacityAmount, ` / ${initial.capacity > 0 ? formatNumber(initial.capacity) : "neznámá kapacita"}`));
+      const percent = h("span", "number", "0 %");
+      percent.dataset.resourcePercent = "";
+      details.append(percent);
+      card.append(details);
+      const countdown = h("div", "small muted resource-live mt-2", "Výpočet zásob…");
+      countdown.dataset.resourceCountdown = "";
+      card.append(countdown);
+      card.dataset.resource = key;
+      card.dataset.villageId = String(village.id);
+      return card;
+    }
+
+    function resourceTable(village) {
+      const grid = h("div", "resource-grid");
+      for (const key of RESOURCE_KEYS) grid.append(resourceCard(village, key));
+      return grid;
+    }
+
+    function updateSummary() {
+      const stats = object(appState.stats);
+      const production = object(stats.total_production);
+      for (const key of RESOURCE_KEYS) document.getElementById(`total-${key}`).textContent = formatProduction(production[key]);
+      document.getElementById("total-merchants").textContent = `${formatNumber(stats.merchants_free)} / ${formatNumber(stats.merchants_total)}`;
+      document.getElementById("last-packet").textContent = appState.last_packet
+        ? `Poslední paket: ${formatDate(appState.last_packet)}`
+        : "Poslední paket: zatím žádný";
+      document.getElementById("last-packet").title = appState.last_packet
+        ? `Čas posledního přijatého paketu: ${formatDate(appState.last_packet)}`
+        : "Server zatím nepřijal žádný paket ze hry";
+    }
+
+    function updateStockTotals(nowSeconds) {
+      const totals = Object.fromEntries(RESOURCE_KEYS.map(key => [key, 0]));
+      for (const village of list(appState.villages)) {
+        const resources = object(village.resources);
+        for (const key of RESOURCE_KEYS) totals[key] += currentResource(resources[key], nowSeconds).amount;
+      }
+      for (const key of RESOURCE_KEYS) document.getElementById(`stock-${key}`).textContent = formatNumber(totals[key]);
+    }
+
+    function collectAlerts(nowSeconds) {
+      const result = [];
+      for (const village of list(appState.villages)) {
+        const name = text(village.name, `Vesnice ${village.id}`);
+        if (!list(village.queue).length) {
+          result.push({ severity: "warning", title: "Neaktivní stavební fronta", detail: `${name}: ve vesnici se právě nic nestaví.`, signature: `queue-${village.id}` });
+        }
+        for (const key of RESOURCE_KEYS) {
+          const seconds = overflowSeconds(object(object(village.resources)[key]), nowSeconds);
+          if (seconds !== null && seconds < 7200) {
+            const granary = key === "crop";
+            result.push({
+              severity: seconds <= 900 ? "critical" : "warning",
+              title: granary ? "Přetečení sýpky do 2 hodin" : "Přetečení skladu do 2 hodin",
+              detail: `${name} – ${RESOURCE_NAMES[key]}: ${seconds <= 0 ? (granary ? "Sýpka je plná." : "Sklad je plný.") : `Přeteče za ${duration(seconds)}.`}`,
+              signature: `overflow-${village.id}-${key}-${Math.ceil(seconds)}`
+            });
+          }
+        }
+        for (const movement of list(village.movements)) {
+          if (movement.direction === "incoming" && ["attack", "raid"].includes(movement.type)) {
+            const arrival = finite(movement.arrival_time, NaN);
+            const remaining = Number.isFinite(arrival) ? Math.max(0, arrival - nowSeconds) : null;
+            result.push({
+              severity: "critical", title: "Příchozí útok",
+              detail: `${name}: ${movementName(movement.type)} z ${text(movement.origin, "neznámé vesnice")}${remaining === null ? ", čas příchodu je neznámý." : `, dorazí za ${duration(remaining)}.`}`,
+              signature: `attack-${village.id}-${movement.id}-${Math.ceil(remaining || 0)}`
+            });
+          }
+        }
+      }
+      return result;
+    }
+
+    function renderAlerts(nowSeconds = Date.now() / 1000) {
+      const items = collectAlerts(nowSeconds);
+      const signature = JSON.stringify(items.map(item => item.signature));
+      if (signature === lastAlertSignature) return;
+      lastAlertSignature = signature;
+      alerts.className = `panel alert-shell ${items.some(item => item.severity === "critical") ? "critical" : items.length ? "warning" : "good"}`;
+      alerts.replaceChildren();
+      if (!list(appState.villages).length) {
+        alerts.className = "panel alert-shell";
+        alerts.append(h("div", "alert-item", h("span", "alert-icon", "i"), h("div", "", h("strong", "", "Čekám na data ze hry"), h("div", "small muted", "Po přijetí prvního paketu se zde objeví důležitá upozornění."))));
+        return;
+      }
+      if (!items.length) {
+        alerts.append(h("div", "alert-item good", h("span", "alert-icon", "✓"), h("div", "", h("strong", "", "Žádná kritická upozornění"), h("div", "small muted", "Stavební fronty jsou aktivní, sklady se brzy nepřeplní a nebyly zjištěny příchozí útoky."))));
+        return;
+      }
+      for (const item of items) {
+        alerts.append(h("div", `alert-item ${item.severity}`, h("span", "alert-icon", "!"), h("div", "", h("strong", "", item.title), h("div", "small muted", item.detail))));
+      }
+    }
+
+    function overviewResourceCell(village, key) {
+      const resource = object(object(village.resources)[key]);
+      const initial = currentResource(resource, Date.now() / 1000);
+      const cell = h("div", `overview-resource resource-${key}`);
+      cell.dataset.resource = key;
+      cell.dataset.villageId = String(village.id);
+      const amount = h("span", "overview-resource-amount number", "0");
+      amount.dataset.resourceAmount = "";
+      const values = h("div", "overview-resource-values", h("span", "sr-only", RESOURCE_NAMES[key]), amount);
+      values.append(h("span", "overview-resource-capacity number", ` / ${initial.capacity > 0 ? formatNumber(initial.capacity) : "?"}`));
+      const main = h("div", "overview-resource-main", h("span", "resource-mark"), values);
+      main.firstChild.setAttribute("aria-hidden", "true");
+      const meter = attributes(h("div", "meter", h("div", "meter-fill")), {
+        role: "progressbar", tabindex: "0", "aria-label": `${text(village.name, `Vesnice ${village.id}`)} – ${RESOURCE_NAMES[key]}`,
+        "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0"
+      });
+      meter.dataset.resourceMeter = "";
+      const production = h("div", `overview-production number ${initial.production < 0 ? "negative" : "positive"}`, `${formatProduction(initial.production)}/h`);
+      cell.append(main, meter, production);
+      return cell;
+    }
+
+    function overviewVillageRow(village) {
+      const row = h("article", "overview-row");
+      const open = h("button", "overview-village-button", text(village.name, `Vesnice ${village.id}`));
+      open.type = "button";
+      open.dataset.village = String(village.id);
+      open.title = "Otevřít detail vesnice";
+      const attacks = list(village.movements).filter(movement => movement.direction === "incoming" && ["attack", "raid"].includes(movement.type)).length;
+      const villageInfo = h("div", "overview-village", open, h("div", "tiny muted mt-1", `${coordinates(village)} · ${formatNumber(village.population)} obyvatel`));
+      if (attacks) villageInfo.append(h("span", "badge badge-critical mt-1", `Příchozí útok: ${attacks}`));
+      row.append(villageInfo);
+      for (const key of RESOURCE_KEYS) row.append(overviewResourceCell(village, key));
+      const merchants = object(village.merchants);
+      const merchantInfo = h("div", "overview-meta merchants number", `${formatNumber(merchants.free)} / ${formatNumber(merchants.total)}`);
+      merchantInfo.title = "Volní obchodníci / celkem";
+      const queueCount = list(village.queue).length;
+      const queueInfo = h("div", `overview-meta queue ${queueCount ? "" : "muted"}`, `${formatNumber(queueCount)} ve frontě`);
+      const freeCount = list(village.queue).filter(item => item.free_finish).length;
+      if (freeCount) queueInfo.append(h("div", "tiny badge-good", `≤ 5 min zdarma`));
+      row.append(merchantInfo, queueInfo);
+      return row;
+    }
+
+    function paybackText(seconds) {
+      const hours = Math.max(0, finite(seconds) / 3600);
+      if (hours < 1) return `${formatNumber(hours * 60)} min`;
+      if (hours < 48) return `${decimalFormatter.format(hours)} h`;
+      return `${decimalFormatter.format(hours / 24)} d`;
+    }
+
+    function optimizerCosts(costs) {
+      const data = object(costs);
+      const wrapper = h("div", "optimizer-costs");
+      for (const key of RESOURCE_KEYS) {
+        const item = h("span", `optimizer-cost resource-${key}`, attributes(h("span", "resource-mark"), { "aria-hidden": "true" }), h("span", "number", formatNumber(data[key])));
+        item.title = RESOURCE_NAMES[key];
+        wrapper.append(item);
+      }
+      return wrapper;
+    }
+
+    function optimizerRecommendation(item) {
+      const key = RESOURCE_KEYS.includes(item.resource) ? item.resource : "wood";
+      const row = h("article", "optimizer-row");
+      const identity = h("div", "optimizer-identity");
+      identity.append(h("div", `optimizer-building resource-${key}`, attributes(h("span", "resource-mark"), { "aria-hidden": "true" }), `${text(item.building_name)} ${formatNumber(item.queued_level)} → ${formatNumber(item.target_level)}`));
+      const villageButton = h("button", "optimizer-village", `${text(item.village_name)} · pozice ${formatNumber(item.slot)}`);
+      villageButton.type = "button";
+      villageButton.dataset.village = String(item.village_id);
+      identity.append(villageButton);
+      if (finite(item.queued_level) > finite(item.current_level)) identity.append(h("div", "tiny muted", `Výpočet navazuje na úroveň ${formatNumber(item.queued_level)} už zařazenou ve frontě.`));
+      const delta = h("div", "", h("div", "optimizer-delta number", `+${decimalFormatter.format(item.production_delta)}/h`), h("div", "tiny muted", `základ +${decimalFormatter.format(item.base_delta)} · bonus ×${decimalFormatter.format(item.bonus_multiplier)}`));
+      if (key === "crop" && finite(item.supply_delta) > 0) delta.append(h("div", "tiny muted", `údržba −${decimalFormatter.format(item.supply_delta)}/h`));
+      const timing = h("div", "optimizer-time number");
+      const now = Date.now() / 1000;
+      if (finite(item.start_time) <= now + 0.5) timing.append(h("div", "", "Zahájení: teď"));
+      else {
+        const start = h("span", "", "00:00:00");
+        attributes(start, { "data-countdown": finite(item.start_time), "data-expired": "teď" });
+        timing.append(h("div", "", "Zahájení za ", start));
+      }
+      const finish = h("span", "", "00:00:00");
+      attributes(finish, { "data-countdown": finite(item.finish_time), "data-expired": "čekám na aktualizaci" });
+      timing.append(h("div", "", "Dokončení za ", finish));
+      timing.title = `Dokončení: ${formatDate(item.finish_time)}`;
+      const roi = h("div", "", h("div", "optimizer-roi number", paybackText(item.payback_seconds)), h("div", "tiny muted", "návratnost po dokončení"));
+      roi.title = `Vážená cena: ${decimalFormatter.format(item.weighted_cost_hours)} h produkce účtu`;
+      row.append(identity, delta, optimizerCosts(item.costs), timing, roi);
+      return row;
+    }
+
+    function optimizerPanel() {
+      const data = object(appState.optimizer);
+      const panel = h("section", "panel optimizer-panel", h("div", "optimizer-head", h("h2", "", "Další stavba pro každou vesnici"), h("span", "tiny muted", `${list(data.next_recommendations).length} / ${list(appState.villages).length} vesnic`)));
+      if (data.stale) panel.append(h("div", "optimizer-warning", "Vstupní data nejsou čerstvá. Před použitím doporučení obnov hru a počkej na nový paket."));
+      const recommendations = Array.isArray(data.next_recommendations) ? list(data.next_recommendations) : list(data.recommendations);
+      if (!recommendations.length) {
+        const message = data.status === "error" ? "Výpočet byl zastaven kvůli chybě." : "Zatím není dost přímých herních dat pro spolehlivé doporučení.";
+        panel.append(h("div", "empty", message));
+      } else {
+        for (const item of recommendations) panel.append(optimizerRecommendation(item));
+        const represented = new Set(recommendations.map(item => String(item.village_id)));
+        const missing = list(appState.villages).filter(village => !represented.has(String(village.id)));
+        if (missing.length) {
+          const statuses = list(data.village_statuses);
+          if (statuses.length) {
+            for (const status of statuses) {
+              if (!represented.has(String(status.village_id))) panel.append(h("div", "tiny muted mt-2", `${text(status.village_name)}: ${text(status.reason, "Zatím bez vhodného kandidáta")}`));
+            }
+          } else {
+            panel.append(h("div", "tiny muted mt-2", `Zatím bez vhodného kandidátu: ${missing.map(village => text(village.name, `Vesnice ${village.id}`)).join(", ")}`));
+          }
+        }
+      }
+      const method = h("details", "optimizer-method", h("summary", "", "Metodika, omezení a stav expanze"));
+      method.append(h("div", "", h("strong", "", "Zdroj: "), text(data.source, "Přímé herní entity")));
+      if (data.snapshot_sha256) method.append(h("div", "tiny muted", `Snapshot SHA-256: ${String(data.snapshot_sha256)} · ruleset: ${text(object(data.ruleset).id, "neznámý")}`));
+      method.append(h("div", "", text(data.method, "Neznámé hodnoty se nedoplňují odhady.")));
+      const limitations = list(data.limitations);
+      if (limitations.length) {
+        const listNode = h("ul", "");
+        for (const limitation of limitations) listNode.append(h("li", "", limitation));
+        method.append(listNode);
+      }
+      const issues = list(data.issues);
+      if (issues.length) for (const issue of issues) method.append(h("div", "optimizer-warning", issue));
+      const blocked = list(data.blocked);
+      if (blocked.length) {
+        const blockedDetails = h("details", "", h("summary", "", `${blocked.length} blokovaných kandidátů`));
+        for (const item of blocked) blockedDetails.append(h("div", "", `${text(item.village_name)} · ${text(item.building_name)} ${formatNumber(item.target_level)}: ${text(item.reason)}`));
+        method.append(blockedDetails);
+      }
+      const expansion = list(data.expansion);
+      if (expansion.length) {
+        const expansionDetails = h("details", "", h("summary", "", "Expanze — kultura, osadníci a nejdřívější odeslání"));
+        const culture = object(data.culture);
+        expansionDetails.append(h("div", "", `Účet: ${formatNumber(culture.account_culture_points)} / ${formatNumber(culture.required_culture_points)} KP · +${formatNumber(culture.account_culture_production)} KP/den`));
+        const rows = h("div", "optimizer-expansion");
+        for (const item of expansion) {
+          const row = h("div", "", `${text(item.village_name)}: kontrolní body ${formatNumber(item.used_control_points)}/${formatNumber(item.available_control_points)} · rezidence/palác ${formatNumber(item.residence_level)} · osadníci ${formatNumber(item.settlers_ready)} + ${formatNumber(item.settlers_in_training)} ve výcviku`);
+          row.append(h("div", "tiny muted", text(item.reason, "")));
+          if (item.earliest_send_time) row.append(h("div", "tiny", `Nejdřívější odeslání: ${formatDate(item.earliest_send_time)}`));
+          if (finite(item.settlers_needed) > 0 && item.settler_training_costs) {
+            row.append(h("div", "tiny", `Doporučený výcvik: ${formatNumber(item.settlers_needed)} osadníci`));
+            row.append(optimizerCosts(item.settler_training_costs));
+            if (item.settler_training_start) row.append(h("div", "tiny muted", `Suroviny na výcvik: ${formatDate(item.settler_training_start)}`));
+            if (item.additional_settlers_finish) row.append(h("div", "tiny muted", `Tři osadníci připraveni: ${formatDate(item.additional_settlers_finish)}`));
+            else row.append(h("div", "tiny muted", text(item.settler_training_start_reason, "Výcvik zatím nelze spočítat.")));
+          }
+          rows.append(row);
+        }
+        expansionDetails.append(rows, h("div", "tiny muted", "Čas založení není čas odeslání. Závisí na zvoleném cíli, době cesty a zůstane-li cíl volný."));
+        method.append(expansionDetails);
+      }
+      const military = list(data.military);
+      if (military.length) {
+        const militaryDetails = h("details", "", h("summary", "", "Vojenská rychlost výcviku — kapacita, nikoli ROI"));
+        militaryDetails.append(h("div", "tiny muted", "Nárůst kusů za den při nepřetržitém výcviku stejné jednotky. Nezohledňuje cenu jednotek, údržbu ani suroviny potřebné na výcvik."));
+        const rows = h("div", "optimizer-expansion");
+        for (const item of military.slice(0, 10)) {
+          const row = h("div", "", h("strong", "", `${text(item.building_name)} ${formatNumber(item.queued_level)} → ${formatNumber(item.target_level)} · +${formatNumber(item.units_per_day_gain)} jednotek/den`), h("div", "tiny muted", `${text(item.village_name)} · pozice ${formatNumber(item.slot)} · jednotka ${formatNumber(item.unit_type)} · ${decimalFormatter.format(item.speedup_percent)} % rychleji`));
+          row.append(h("div", "tiny", `${decimalFormatter.format(item.current_unit_time)} s → ${decimalFormatter.format(item.upgraded_unit_time)} s na jednotku · dokončení ${formatDate(item.finish_time)}`));
+          row.append(optimizerCosts(item.costs));
+          rows.append(row);
+        }
+        militaryDetails.append(rows);
+        method.append(militaryDetails);
+      } else if (list(data.military_missing_data).length) {
+        const missingDetails = h("details", "", h("summary", "", "Vojenská data se doplňují přes read-only getRecruitList"));
+        missingDetails.append(h("div", "tiny muted", "Bez skutečné doby výcviku z konkrétní budovy se vojenské doporučení nepočítá."));
+        method.append(missingDetails);
+      }
+      panel.append(method);
+      return panel;
+    }
+
+    function transportResources(resources) {
+      const data = object(resources);
+      const wrapper = h("div", "optimizer-costs");
+      for (const key of RESOURCE_KEYS) {
+        if (finite(data[key]) <= 0) continue;
+        const item = h("span", `optimizer-cost resource-${key}`, attributes(h("span", "resource-mark"), { "aria-hidden": "true" }), h("span", "number", formatNumber(data[key])));
+        item.title = RESOURCE_NAMES[key];
+        wrapper.append(item);
+      }
+      return wrapper;
+    }
+
+    function transportPanel() {
+      const data = object(object(appState.optimizer).transports);
+      const items = list(data.transports);
+      const future = list(data.future_plan);
+      if (!items.length && !future.length) return null;
+      const supplied = future.filter(item => item.status === "supplied" || item.status === "already_supplied").length;
+      const summary = `${items.length} zásilek${future.length ? ` · ${supplied}/${future.length} budoucích staveb pokryto` : ""}`;
+      const panel = h("section", "panel optimizer-panel", h("div", "optimizer-head", h("h2", "", "Doporučené přepravy"), h("span", "tiny muted", summary)));
+      for (const item of items) {
+        const row = h("article", "transport-row");
+        const route = h("div", "transport-route");
+        const source = h("button", "", text(item.source_name));
+        source.type = "button";
+        source.dataset.village = String(item.source_id);
+        const destination = h("button", "", text(item.destination_name));
+        destination.type = "button";
+        destination.dataset.village = String(item.destination_id);
+        route.append(source, " → ", destination);
+        const resources = transportResources(item.resources);
+        const timing = h("div", "optimizer-time number");
+        if (finite(item.send_time) > 0) {
+          const send = h("span", "", "00:00:00");
+          attributes(send, { "data-countdown": finite(item.send_time), "data-expired": "teď" });
+          timing.append(h("div", "", "Odeslání za ", send));
+        } else timing.append(h("div", "", "Odeslat co nejdříve"));
+        const arrival = h("span", "", "00:00:00");
+        attributes(arrival, { "data-countdown": finite(item.arrival_time), "data-expired": "právě teď" });
+        timing.append(h("div", "", "Příjezd za ", arrival));
+        timing.append(h("div", "tiny muted", `${formatNumber(item.merchants)} obchodníci · nosnost ${formatNumber(item.carry)}`));
+        const benefitText = item.type === "overflow" ? `+${formatNumber(item.overflow_saved)} zachráněno` : `${paybackText(item.benefit_seconds)} dřívější stavba`;
+        const benefit = h("div", "transport-benefit", benefitText);
+        benefit.append(h("div", "tiny muted", text(item.reason, "")));
+        row.append(route, resources, timing, benefit);
+        panel.append(row);
+      }
+      const blocked = future.filter(item => item.status === "unsupplied");
+      if (blocked.length) panel.append(h("div", "tiny muted", `${blocked.length} budoucích staveb nelze z aktuálního snapshotu plně zásobit; nebyla pro ně vytvořena neúplná zásilka.`));
+      panel.append(h("div", "tiny muted", "Doporučení je pasivní; zásilky je potřeba odeslat ručně ve hře v uvedeném pořadí."));
+      return panel;
+    }
+
+    function renderOverview() {
+      const villages = list(appState.villages);
+      if (!villages.length) {
+        const empty = h("div", "panel empty", h("strong", "", "Zatím tu nejsou žádná data"), h("p", "small mt-2", "Spusťte skript Tampermonkey ve hře, nebo použijte tlačítko Načíst ukázková data."));
+        content.append(empty);
+        return;
+      }
+      content.append(optimizerPanel());
+      const transport = transportPanel();
+      if (transport) content.append(transport);
+      const table = h("div", "panel overview-table");
+      const header = h("div", "overview-row overview-header", h("div", "", "Vesnice"));
+      for (const key of RESOURCE_KEYS) header.append(h("div", `overview-head-resource resource-${key}`, h("span", "resource-mark"), RESOURCE_NAMES[key]));
+      header.append(h("div", "", "Obchodníci"), h("div", "", "Fronta"));
+      table.append(header);
+      for (const village of villages) table.append(overviewVillageRow(village));
+      content.append(table);
+    }
+
+    function renderQueue(village) {
+      const { wrapper, head } = section("Stavební fronta", "Aktuální stavby a jejich cílové úrovně");
+      const queue = list(village.queue);
+      const freeCount = queue.filter(item => item.free_finish).length;
+      head.append(h("span", `badge${queue.length ? " badge-good" : " badge-warning"}`, queue.length ? `${queue.length} ve frontě` : "Neaktivní stavební fronta"));
+      if (freeCount) head.append(h("span", "badge badge-good", `${freeCount}× lze urychlit zdarma`));
+      if (!queue.length) {
+        wrapper.append(h("div", "empty", "Stavební fronta je prázdná. Ve vesnici se právě nic nestaví."));
+        return wrapper;
+      }
+      const rows = h("div");
+      for (const item of queue) {
+        const row = h("div", `list-row flex flex-wrap items-center justify-between gap-3${item.free_finish ? " queue-free-finish" : ""}`);
+        const info = h("div", "", h("div", "font-semibold", text(item.name, "Neznámá budova")), h("div", "small muted", `Pozice ${formatNumber(item.slot)} · úroveň ${formatNumber(item.level)} → ${formatNumber(item.target_level)}`));
+        if (item.master_builder) info.append(h("div", "tiny muted", item.waiting ? "Master Builder · čeká na uvolnění" : "Master Builder"));
+        if (item.free_finish) info.append(h("span", "badge badge-good mt-1", "Lze urychlit zdarma"));
+        row.append(info);
+        if (item.waiting) {
+          row.append(h("div", "small muted", "Čeká ve frontě"));
+        } else {
+          const timer = h("div", "text-right", h("div", "tiny muted", "Zbývá"), h("div", "number font-semibold", "00:00:00"));
+          attributes(timer.lastChild, { "data-countdown": finite(item.finish_time, NaN), "data-expired": "Dokončeno – čekám na aktualizaci" });
+          row.append(timer);
+        }
+        rows.append(row);
+      }
+      wrapper.append(rows);
+      return wrapper;
+    }
+
+    function renderBuildingGrid(village, start, end, title, subtitle) {
+      const { wrapper } = section(title, subtitle);
+      const buildings = new Map(list(village.buildings).map(item => [finite(item.slot), item]));
+      const queue = new Map(list(village.queue).map(item => [finite(item.slot), item]));
+      const grid = h("div", "building-grid");
+      for (let slot = start; slot <= end; slot++) {
+        const building = object(buildings.get(slot));
+        const queued = queue.has(slot);
+        const card = h("article", `building${queued ? " queued" : ""}`);
+        const top = h("div", "flex items-center justify-between gap-2", h("span", "tiny muted", `Pozice ${slot}`));
+        if (queued) top.append(h("span", "badge badge-warning", `Ve frontě → ${formatNumber(object(queue.get(slot)).target_level)}`));
+        card.append(top);
+        card.append(h("div", "building-name", Object.keys(building).length ? text(building.name, "Neznámá budova") : "Volné místo"));
+        card.append(h("div", "building-level", Object.keys(building).length ? `Aktuální úroveň ${formatNumber(building.level)}` : "Zde zatím nic nestojí"));
+        grid.append(card);
+      }
+      wrapper.append(grid);
+      return wrapper;
+    }
+
+    function resourceList(resources) {
+      const data = object(resources);
+      const present = RESOURCE_KEYS.filter(key => finite(data[key]) !== 0);
+      if (!present.length) return h("span", "small muted", "Bez převážených surovin");
+      const wrapper = h("div", "flex flex-wrap gap-x-3 gap-y-1 mt-2 small");
+      for (const key of present) wrapper.append(h("span", "number", `${RESOURCE_NAMES[key]}: ${formatNumber(data[key])}`));
+      return wrapper;
+    }
+
+    function movementRow(movement) {
+      const type = MOVEMENT_NAMES[movement.type] ? movement.type : "other";
+      const row = h("article", `list-row movement ${type}`);
+      const title = h("div", "movement-title", h("span", `badge ${type === "attack" || type === "raid" ? "badge-critical" : type === "reinforcement" ? "badge-good" : ""}`, movementName(type)), h("span", "", `${text(movement.origin, "Neznámý původ")} → ${text(movement.destination, "Neznámý cíl")}`));
+      row.append(title);
+      row.append(h("div", "small muted mt-1", `${directionName(movement.direction)} · ID pohybu ${text(movement.id)}`));
+      if (type === "trade") row.append(resourceList(movement.resources));
+      const troops = object(movement.troops);
+      if (Object.keys(troops).length) row.append(h("div", "tiny muted mt-2", `Jednotky: ${JSON.stringify(troops)}`));
+      const timer = h("div", "small mt-2", "Dorazí za ", h("span", "number font-semibold", "00:00:00"));
+      attributes(timer.lastChild, { "data-countdown": finite(movement.arrival_time, NaN), "data-expired": "00:00:00 – čekám na potvrzení příchodu" });
+      row.append(timer);
+      return row;
+    }
+
+    function movementSection(village, trade) {
+      const { wrapper, head } = section(trade ? "Přepravy surovin" : "Pohyby vojsk", trade ? "Aktivní příchozí a odchozí zásilky obchodníků" : "Útoky, loupeže, posily a ostatní pohyby jednotek");
+      const movements = list(village.movements).filter(movement => (movement.type === "trade") === trade);
+      head.append(h("span", "badge", `${movements.length} aktivních`));
+      if (!movements.length) {
+        wrapper.append(h("div", "empty", trade ? "Žádné aktivní přepravy surovin." : "Žádné aktivní pohyby vojsk."));
+        return wrapper;
+      }
+      const rows = h("div");
+      for (const movement of movements) rows.append(movementRow(movement));
+      wrapper.append(rows);
+      return wrapper;
+    }
+
+    function renderVillage(village) {
+      const back = h("button", "button !min-h-[34px] !py-1 !px-3 text-sm mb-3", "← Zpět na přehled všech vesnic");
+      back.type = "button";
+      back.dataset.view = "overview";
+      const title = h("div", "mb-4 flex flex-wrap items-start justify-between gap-3");
+      title.append(h("div", "", h("h2", "heading text-2xl", text(village.name, `Vesnice ${village.id}`)), h("p", "small muted mt-1", `${coordinates(village)} · ${formatNumber(village.population)} obyvatel · ID ${text(village.id)}`)));
+      const merchants = object(village.merchants);
+      title.append(h("span", "badge", `Obchodníci: ${formatNumber(merchants.free)} volní / ${formatNumber(merchants.busy)} na cestě`));
+      content.append(back, title);
+      content.append(resourceTable(village));
+      content.append(h("div", "mt-4", renderQueue(village)));
+      content.append(h("div", "mt-4", renderBuildingGrid(village, 1, 18, "Surovinová pole", "Vnější pozice 1–18")));
+      content.append(h("div", "mt-4", renderBuildingGrid(village, 19, 40, "Budovy ve vesnici", "Vnitřní pozice 19–40; žlutě jsou označeny budovy ve stavební frontě")));
+      const merchantPanel = section("Obchodníci a pohyby", `Volní obchodníci: ${formatNumber(merchants.free)} · na cestě: ${formatNumber(merchants.busy)} · celkem: ${formatNumber(merchants.total)}`);
+      merchantPanel.wrapper.append(h("div", "small muted", "Přepravy i jednotky jsou barevně a textově rozlišeny podle typu a směru."));
+      content.append(h("div", "mt-4", merchantPanel.wrapper));
+      content.append(h("div", "two-column mt-4", movementSection(village, true), movementSection(village, false)));
+    }
+
+    function renderDebugList() {
+      const debugList = document.getElementById("debug-list");
+      if (!debugList) return;
+      const query = debugQuery.trim().toLocaleLowerCase("cs-CZ");
+      const entities = list(appState.raw_entities);
+      const filtered = entities.filter(entity => {
+        if (!query) return true;
+        const name = text(entity.name, "").toLocaleLowerCase("cs-CZ");
+        let payload = "";
+        try { payload = JSON.stringify(entity.data).toLocaleLowerCase("cs-CZ"); } catch (_) { payload = String(entity.data).toLocaleLowerCase("cs-CZ"); }
+        return name.includes(query) || payload.includes(query);
+      });
+      document.getElementById("debug-count").textContent = `Zobrazeno ${filtered.length} z ${entities.length} entit`;
+      debugList.replaceChildren();
+      if (!filtered.length) {
+        debugList.append(h("div", "empty", query ? "Zadanému filtru neodpovídají žádné entity." : "Databáze zatím neobsahuje žádné surové entity."));
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const entity of filtered) {
+        const details = h("details", "debug-item");
+        const summary = h("summary", "", h("strong", "", text(entity.name, "Bez názvu")), " ", h("span", "tiny muted", `Aktualizováno: ${formatDate(entity.updated_at)}`));
+        let payload = "";
+        try { payload = JSON.stringify(entity.data, null, 2); } catch (_) { payload = String(entity.data); }
+        const pre = h("pre", "", payload);
+        pre.setAttribute("aria-label", `JSON entity ${text(entity.name, "Bez názvu")}`);
+        details.append(summary, pre);
+        fragment.append(details);
+      }
+      debugList.append(fragment);
+    }
+
+    function renderDebug() {
+      const { wrapper, head } = section("Surová data (Debug)", "Všechny uložené cache entity, odpovědi endpointů a jejich původní JSON obsah");
+      head.append(h("span", "badge", "Živý náhled databáze"));
+      const label = h("label", "block small muted mb-2", "Vyhledávání v surových datech");
+      label.htmlFor = "debug-search";
+      const search = attributes(h("input", "search"), { id: "debug-search", type: "search", placeholder: "Hledat podle názvu nebo obsahu JSON…", autocomplete: "off", spellcheck: "false", value: debugQuery });
+      search.addEventListener("input", () => { debugQuery = search.value; renderDebugList(); });
+      wrapper.append(label, search, h("div", "flex justify-between items-center gap-3 mt-3 mb-3", h("span", "small muted", "Rozbalením entity zobrazíte její JSON."), h("span", "small muted number", "") ));
+      wrapper.lastChild.lastChild.id = "debug-count";
+      wrapper.append(h("div", "grid gap-2", ""));
+      wrapper.lastChild.id = "debug-list";
+      content.append(wrapper);
+      renderDebugList();
+    }
+
+    function render() {
+      const villages = list(appState.villages);
+      if (selectedView === "village" && !villages.some(village => String(village.id) === String(selectedVillageId))) selectedView = "overview";
+      updateSummary();
+      content.replaceChildren();
+      if (selectedView === "debug") renderDebug();
+      else if (selectedView === "village") {
+        const village = villageById(selectedVillageId);
+        if (village) renderVillage(village);
+        else renderOverview();
+      } else renderOverview();
+      lastAlertSignature = "";
+      tick();
+    }
+
+    function tick() {
+      const now = Date.now() / 1000;
+      const freeItems = [];
+      for (const village of list(appState.villages)) {
+        for (const item of list(village.queue)) {
+          const finish = finite(item.finish_time, NaN);
+          item.free_finish = item.free_finish_eligible && Number.isFinite(finish) && finish > now && finish - now <= finite(item.time_free, 300);
+          if (item.free_finish) freeItems.push(`${village.id}:${item.slot}`);
+        }
+      }
+      const freeSignature = freeItems.join("|");
+      if (freeSignature !== lastFreeFinishSignature) {
+        lastFreeFinishSignature = freeSignature;
+        render();
+        return;
+      }
+      updateStockTotals(now);
+      for (const card of content.querySelectorAll("[data-resource]")) {
+        const village = villageById(card.dataset.villageId);
+        if (!village) continue;
+        const key = card.dataset.resource;
+        const resource = currentResource(object(object(village.resources)[key]), now);
+        const percent = resource.capacity > 0 ? Math.max(0, Math.min(100, resource.amount / resource.capacity * 100)) : 0;
+        const overflowWarning = resource.capacity > 0 && resource.production > 0 && (resource.capacity - resource.amount) * 3600 / resource.production < 7200;
+        card.classList.toggle("resource-overflow", overflowWarning);
+        const amountNode = card.querySelector("[data-resource-amount]");
+        const capacityNode = card.querySelector("[data-resource-capacity-amount]");
+        const percentNode = card.querySelector("[data-resource-percent]");
+        const countdownNode = card.querySelector("[data-resource-countdown]");
+        const meter = card.querySelector("[data-resource-meter]");
+        if (amountNode) amountNode.textContent = formatNumber(resource.amount);
+        if (capacityNode) capacityNode.textContent = formatNumber(resource.amount);
+        if (percentNode) percentNode.textContent = `${decimalFormatter.format(percent)} %`;
+        if (meter) {
+          meter.firstChild.style.width = `${percent}%`;
+          meter.setAttribute("aria-valuenow", String(Math.round(percent)));
+          meter.setAttribute("aria-valuetext", `${formatNumber(resource.amount)} z ${resource.capacity > 0 ? formatNumber(resource.capacity) : "neznámé kapacity"}, ${decimalFormatter.format(percent)} procent${overflowWarning ? ", přetečení do 2 hodin" : ""}`);
+          meter.title = `${RESOURCE_NAMES[key]}: ${formatNumber(resource.amount)} / ${resource.capacity > 0 ? formatNumber(resource.capacity) : "neznámá kapacita"} (${decimalFormatter.format(percent)} %), produkce ${formatProduction(resource.production)}/h${overflowWarning ? ", přetečení do 2 hodin" : ""}`;
+        }
+        if (countdownNode) {
+          if (resource.capacity > 0 && resource.amount >= resource.capacity && resource.production > 0) countdownNode.textContent = key === "crop" ? "Sýpka plná" : "Sklad plný";
+          else if (resource.capacity > 0 && resource.production > 0) countdownNode.textContent = `Přeteče za ${duration((resource.capacity - resource.amount) * 3600 / resource.production)}`;
+          else if (resource.production < 0 && resource.amount > 0) countdownNode.textContent = `Zásoby dojdou za ${duration(resource.amount * 3600 / -resource.production)}`;
+          else if (resource.production < 0) countdownNode.textContent = "Zásoby jsou prázdné";
+          else if (resource.capacity <= 0) countdownNode.textContent = "Kapacita skladu není známa";
+          else countdownNode.textContent = "Zásoby se nenaplňují";
+        }
+      }
+      for (const timer of content.querySelectorAll("[data-countdown]")) {
+        const finish = finite(timer.dataset.countdown, NaN);
+        if (!Number.isFinite(finish) || finish <= 0) timer.textContent = "čas není znám";
+        else if (finish <= now) timer.textContent = timer.dataset.expired || "00:00:00 – čekám na aktualizaci";
+        else timer.textContent = duration(finish - now);
+      }
+      renderAlerts(now);
+    }
+
+    function selectVillage(id) {
+      if (!villageById(id)) return;
+      selectedVillageId = String(id);
+      selectedView = "village";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectView(view) {
+      selectedView = view;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyState(incoming) {
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("Neplatný tvar stavu");
+      const incomingTime = finite(incoming.server_time, 0);
+      const currentTime = finite(appState.server_time, 0);
+      if (incomingTime > 0 && currentTime > 0 && incomingTime < currentTime) return;
+      appState = {
+        ...EMPTY_STATE,
+        ...incoming,
+        villages: list(incoming.villages),
+        raw_entities: list(incoming.raw_entities),
+        optimizer: { ...EMPTY_STATE.optimizer, ...object(incoming.optimizer) },
+        stats: { ...EMPTY_STATE.stats, ...object(incoming.stats), total_production: { ...EMPTY_STATE.stats.total_production, ...object(object(incoming.stats).total_production) } }
+      };
+      render();
+    }
+
+    function setConnection(connected) {
+      document.getElementById("connection-text").textContent = connected ? "Připojeno" : "Odpojeno";
+      document.getElementById("connection-dot").classList.toggle("online", connected);
+      document.getElementById("connection-badge").title = connected ? "WebSocket je připojen a data se aktualizují v reálném čase" : "WebSocket je odpojen; probíhá automatické obnovení spojení a záložní načítání";
+    }
+
+    function clearReconnectSchedule() {
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      if (reconnectCountdownTimer) window.clearInterval(reconnectCountdownTimer);
+      reconnectTimer = null;
+      reconnectCountdownTimer = null;
+      document.getElementById("reconnect-info").textContent = "";
+    }
+
+    function scheduleReconnect() {
+      if (reconnectTimer) return;
+      const delay = Math.min(15000, 1000 * 2 ** Math.min(reconnectAttempts, 4));
+      reconnectAttempts += 1;
+      const reconnectAt = Date.now() + delay;
+      const info = document.getElementById("reconnect-info");
+      const update = () => { info.textContent = `Další pokus o připojení za ${Math.max(0, Math.ceil((reconnectAt - Date.now()) / 1000))} s`; };
+      update();
+      reconnectCountdownTimer = window.setInterval(update, 1000);
+      reconnectTimer = window.setTimeout(() => {
+        reconnectTimer = null;
+        window.clearInterval(reconnectCountdownTimer);
+        reconnectCountdownTimer = null;
+        info.textContent = "Obnovuji spojení…";
+        connectWebSocket();
+      }, delay);
+    }
+
+    function connectWebSocket() {
+      if (socket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)) return;
+      const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+      const current = new WebSocket(`${scheme}://${window.location.host}/ws`);
+      socket = current;
+      current.addEventListener("open", () => {
+        if (socket !== current) return;
+        reconnectAttempts = 0;
+        clearReconnectSchedule();
+        setConnection(true);
+      });
+      current.addEventListener("message", event => {
+        try { applyState(JSON.parse(event.data)); }
+        catch (_) { toast("Přijatý paket dashboardu má neplatný formát.", true); }
+      });
+      current.addEventListener("error", () => { if (current.readyState !== WebSocket.CLOSED) current.close(); });
+      current.addEventListener("close", () => {
+        if (socket !== current) return;
+        socket = null;
+        setConnection(false);
+        scheduleReconnect();
+      });
+    }
+
+    async function loadState(silent = false) {
+      if (stateRequestRunning) return;
+      stateRequestRunning = true;
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) throw new Error("Stav serveru není dostupný");
+        applyState(await response.json());
+      } catch (_) {
+        if (!silent) toast("Nepodařilo se načíst stav lokálního serveru.", true);
+      } finally {
+        stateRequestRunning = false;
+      }
+    }
+
+    async function runAction(url, confirmation, successMessage) {
+      if (actionRunning) return;
+      if (confirmation && !window.confirm(confirmation)) return;
+      actionRunning = true;
+      mockButton.disabled = true;
+      resetButton.disabled = true;
+      try {
+        const response = await fetch(url, { method: "POST", headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error("Požadavek se nezdařil");
+        applyState(await response.json());
+        toast(successMessage);
+      } catch (_) {
+        toast("Akce se nezdařila. Zkontrolujte, zda běží lokální server.", true);
+      } finally {
+        actionRunning = false;
+        mockButton.disabled = false;
+        resetButton.disabled = false;
+      }
+    }
+
+    document.addEventListener("click", event => {
+      const villageButton = event.target.closest("[data-village]");
+      if (villageButton) { selectVillage(villageButton.dataset.village); return; }
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) selectView(viewButton.dataset.view);
+    });
+    mockButton.addEventListener("click", () => runAction("/api/mock", "Načtení ukázkových dat nahradí všechna aktuálně uložená data. Pokračovat?", "Ukázková data byla úspěšně načtena."));
+    resetButton.addEventListener("click", () => runAction("/api/reset", "Opravdu chcete trvale vymazat všechna uložená data z lokální databáze?", "Všechna uložená data byla vymazána."));
+    window.addEventListener("online", () => { if (!socket) { clearReconnectSchedule(); connectWebSocket(); } });
+    window.setInterval(tick, 1000);
+    window.setInterval(() => { if (!socket || socket.readyState !== WebSocket.OPEN) loadState(true); }, 5000);
+
+    render();
+    loadState().finally(connectWebSocket);
+  </script>
+</body>
+</html>

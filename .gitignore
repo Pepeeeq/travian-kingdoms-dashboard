@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local game data and backups
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+artifacts/
+
+# Development-only files (not part of this runtime repository)
+test_*.py
+verify_browser.py
+TRAVIAN_PROJECT.md
+.claude/
+
+# Local configuration and operating-system files
+.env
+.env.*
+.DS_Store
+Thumbs.db
