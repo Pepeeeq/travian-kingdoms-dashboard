@@ -1,9 +1,5 @@
 # Travian Kingdoms — lokální dashboard
 
-Stabilní lokální český dashboard.
-
-Repozitář obsahuje pouze runtime dashboardu, userscript, oficiální ikony surovin a jednotek a tento návod. Neobsahuje testy, herní databáze, zálohy, virtuální prostředí ani vývojové poznámky.
-
 ## Funkce
 
 - vesnice, skutečné zásoby a produkce surovin;
