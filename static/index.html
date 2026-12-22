@@ -117,7 +117,45 @@
     .toast.error { border-left-color: var(--critical); }
     .content { min-width: 0; }
     .account-summary { display: grid; grid-template-columns: 5fr 4fr; gap: 1rem; align-items: start; }
+    .account-summary[hidden], .unit-account-summary[hidden], .dashboard-mode-bar[hidden] { display: none; }
     .account-summary > section { min-width: 0; }
+    .dashboard-mode-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; margin-bottom: 1rem; }
+    .mode-switch { display: inline-flex; flex-wrap: wrap; gap: .35rem; padding: .3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .mode-button { min-height: 42px; padding: .55rem 1rem; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 9px; font-weight: 700; }
+    .mode-button:hover { color: var(--text); background: var(--surface-hover); }
+    .mode-button[aria-pressed="true"] { color: #fff; background: #1b64be; border-color: #338ced; }
+    .unit-summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: .5rem; }
+    .unit-card { min-width: 0; padding: .65rem; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 10px; }
+    .unit-card-head { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+    .unit-card-name { min-width: 0; font-size: .8rem; font-weight: 700; overflow-wrap: anywhere; }
+    .unit-icon { width: 32px; height: 32px; flex: 0 0 auto; object-fit: contain; }
+    .unit-icon-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: .72rem; }
+    .unit-card-present { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; margin-top: .4rem; }
+    .unit-card-present strong { font-size: 1.15rem; }
+    .unit-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .18rem .25rem; margin: .4rem 0 0; font-size: .68rem; }
+    .unit-counts > div { display: flex; justify-content: space-between; gap: .25rem; min-width: 0; }
+    .unit-counts dt { color: var(--muted); }
+    .unit-counts dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .unit-card.compact { padding: .45rem; }
+    .unit-card.compact .unit-card-head { gap: .3rem; }
+    .unit-card.compact .unit-card-name { overflow: hidden; font-size: .7rem; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .unit-card.compact .unit-card-name .tiny { display: none; }
+    .unit-card.compact .unit-icon { width: 22px; height: 22px; }
+    .unit-card.compact .unit-card-present { margin-top: .25rem; }
+    .unit-card.compact .unit-card-present span { font-size: .68rem; }
+    .unit-card.compact .unit-card-present strong { font-size: 1rem; }
+    .unit-card.compact .unit-counts { display: flex; flex-wrap: wrap; gap: .12rem .35rem; margin-top: .3rem; font-size: .65rem; }
+    .unit-card.compact .unit-counts > div { gap: .18rem; }
+    .troop-totals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1rem; }
+    .troop-total { padding: .65rem .75rem; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 10px; }
+    .troop-total-value { margin-top: .2rem; font-size: 1.25rem; font-weight: 700; }
+    .overview-units { grid-column: 2 / -1; min-width: 0; }
+    .overview-units .unit-summary-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 102px), 1fr)); gap: .4rem; }
+    .overview-row.units-row { grid-template-columns: minmax(135px, .8fr) minmax(0, 7fr); align-items: start; column-gap: .55rem; }
+    .overview-row.units-row .overview-village { padding-top: .35rem; }
+    .movement-units { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: .5rem; }
+    .movement-unit { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; }
+    .movement-unit .unit-icon { width: 25px; height: 25px; }
     .summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
     .stock-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -181,6 +219,10 @@
       .overview-meta { grid-row: 1; }
       .overview-meta.merchants { grid-column: 3; }
       .overview-meta.queue { grid-column: 4; }
+      .overview-row.units-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .overview-row.units-row .overview-village { grid-column: 1 / -1; grid-row: 1; }
+      .overview-units { grid-column: 1 / -1; grid-row: 2; }
+      .troop-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 1100px) {
       .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -201,6 +243,10 @@
       .overview-meta { grid-row: 2; }
       .overview-meta.merchants { grid-column: 1; }
       .overview-meta.queue { grid-column: 2; }
+      .overview-row.units-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .troop-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mode-switch { width: 100%; }
+      .mode-button { flex: 1; padding-inline: .55rem; font-size: .8rem; }
       .section-head { flex-direction: column; }
       .header-actions { width: 100%; }
       .header-actions .button { flex: 1; padding-inline: .65rem; font-size: .8rem; }
@@ -241,14 +287,21 @@
   </header>
 
   <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
-    <div class="account-summary">
+    <div id="dashboard-mode-bar" class="dashboard-mode-bar">
+      <span class="small muted">Stránka dashboardu</span>
+      <div class="mode-switch" role="group" aria-label="Obsah dashboardu">
+        <button class="mode-button" type="button" data-dashboard-mode="resources" aria-pressed="true" aria-controls="account-summary unit-account-summary content">Suroviny a produkce</button>
+        <button class="mode-button" type="button" data-dashboard-mode="units" aria-pressed="false" aria-controls="account-summary unit-account-summary content">Jednotky</button>
+      </div>
+    </div>
+    <div id="account-summary" class="account-summary">
     <section aria-label="Souhrn účtu">
       <div class="summary-grid">
         <div class="panel metric resource-wood"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Dřevo/h</div><div id="total-wood" class="metric-value number">0</div></div>
         <div class="panel metric resource-clay"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Hlína/h</div><div id="total-clay" class="metric-value number">0</div></div>
         <div class="panel metric resource-iron"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Železo/h</div><div id="total-iron" class="metric-value number">0</div></div>
         <div class="panel metric resource-crop"><div class="resource-key"><span class="resource-mark" aria-hidden="true"></span>Obilí/h</div><div id="total-crop" class="metric-value number">0</div></div>
-        <div class="panel metric"><div class="small muted">Obchodníci</div><div id="total-merchants" class="metric-value number">0 / 0</div><div class="tiny muted">volní / celkem</div></div>
+        <div class="panel metric"><div class="small muted">Obchodníci</div><div id="total-merchants" class="metric-value number">0 / 0</div><div class="tiny muted">dostupní / celkem</div></div>
       </div>
     </section>
 
@@ -261,6 +314,15 @@
       </div>
     </section>
     </div>
+
+    <section id="unit-account-summary" class="unit-account-summary" aria-label="Souhrn jednotek účtu" hidden>
+      <div class="section-head">
+        <div><h2 class="section-title">Jednotky v celém účtu</h2><p class="section-subtitle">Přítomno znamená domácí vojsko a podpora ve vesnicích. Vlastní jednotky na cestě a mimo vesnice jsou samostatné kategorie.</p></div>
+        <span id="unit-account-status" class="badge">Načítám data</span>
+      </div>
+      <div id="unit-summary-grid"></div>
+      <div id="unit-catalog-error" class="small muted mt-2" hidden>Katalog názvů a ikon se nepodařilo načíst. Počty zůstávají dostupné s neutrálními názvy.</div>
+    </section>
 
     <section class="mt-4" aria-label="Důležitá upozornění">
       <div id="alerts" class="panel alert-shell" aria-live="polite"><div class="alert-item"><span class="alert-icon" aria-hidden="true">i</span><div><strong>Čekám na data ze hry</strong><div class="small muted">Po přijetí prvního paketu se zde objeví důležitá upozornění.</div></div></div></div>
@@ -283,14 +345,16 @@
     const RESOURCE_KEYS = ["wood", "clay", "iron", "crop"];
     const RESOURCE_NAMES = { wood: "Dřevo", clay: "Hlína", iron: "Železo", crop: "Obilí" };
     const MOVEMENT_NAMES = {
-      attack: "Útok", raid: "Loupež", reinforcement: "Posily", trade: "Přeprava surovin",
-      return: "Návrat", adventure: "Dobrodružství", settle: "Osídlení", other: "Jiný pohyb"
+      attack: "Útok", raid: "Loupež", reinforcement: "Podpora", trade: "Obchodníci",
+      return: "Vracející se jednotky", adventure: "Dobrodružství", settle: "Osidlování", other: "Jiný pohyb"
     };
     const DIRECTION_NAMES = { incoming: "Příchozí", outgoing: "Odchozí", internal: "Uvnitř účtu", unknown: "Neurčený směr" };
+    const UNIT_CATEGORIES = ["home", "reinforcements", "present", "moving", "elsewhere"];
+    const UNIT_CATEGORY_NAMES = { home: "Doma", reinforcements: "Podpora", present: "Přítomno", moving: "Na cestě", elsewhere: "Mimo" };
     const EMPTY_STATE = {
       server_time: null, last_packet: null, villages: [], raw_entities: [],
       optimizer: { status: "insufficient_data", recommendations: [], blocked: [], expansion: [], issues: [], limitations: [], candidate_count: 0 },
-      stats: { total_production: { wood: 0, clay: 0, iron: 0, crop: 0 }, merchants_free: 0, merchants_total: 0 }
+      stats: { total_production: { wood: 0, clay: 0, iron: 0, crop: 0 }, merchants_free: 0, merchants_total: 0, troop_summary: { status: "missing_data", units: [] } }
     };
     const numberFormatter = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
     const decimalFormatter = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
@@ -298,7 +362,10 @@
 
     let appState = EMPTY_STATE;
     let selectedView = "overview";
+    let dashboardMode = "resources";
     let selectedVillageId = null;
+    let unitCatalog = { tribes: {} };
+    let unitCatalogError = false;
     let socket = null;
     let reconnectTimer = null;
     let reconnectAttempts = 0;
@@ -311,6 +378,9 @@
 
     const content = document.getElementById("content");
     const alerts = document.getElementById("alerts");
+    const accountSummary = document.getElementById("account-summary");
+    const unitAccountSummary = document.getElementById("unit-account-summary");
+    const dashboardModeBar = document.getElementById("dashboard-mode-bar");
     const mockButton = document.getElementById("mock-button");
     const resetButton = document.getElementById("reset-button");
 
@@ -434,6 +504,120 @@
       return grid;
     }
 
+    function formatUnitCount(value) {
+      if (value === null || value === undefined || value === "") return "?";
+      const count = Number(value);
+      return Number.isFinite(count) && count >= 0 ? numberFormatter.format(count) : "?";
+    }
+
+    function unitDefinition(tribeId, unitId) {
+      const tribe = object(object(unitCatalog.tribes)[String(tribeId ?? "")]);
+      const definition = list(tribe.units).find(item => String(item.id) === String(unitId));
+      if (definition) return { ...definition, tribe_name: text(tribe.name, "Neznámá rasa") };
+      if (String(unitId) === "11") return { name: "Hrdina", icon: "/static/units/hero.png", tribe_name: text(tribe.name, "Neznámá rasa") };
+      return { name: `Jednotka ${text(unitId, "?")}`, icon: null, tribe_name: text(tribe.name, "Neznámá rasa") };
+    }
+
+    function unitIcon(definition, unitId, size = 38) {
+      if (!definition.icon) return h("span", "unit-icon unit-icon-fallback", text(unitId, "?"));
+      const icon = attributes(h("img", "unit-icon"), { src: definition.icon, alt: "", "aria-hidden": "true", width: size, height: size, loading: "lazy", decoding: "async" });
+      icon.addEventListener("error", () => icon.replaceWith(unitIcon({ ...definition, icon: null }, unitId, size)), { once: true });
+      return icon;
+    }
+
+    function visibleUnitRows(summary) {
+      return list(object(summary).units).filter(row => UNIT_CATEGORIES.some(category => row[category] === null || row[category] === undefined || finite(row[category]) > 0));
+    }
+
+    function unitStatus(summary) {
+      const status = object(summary).status;
+      return {
+        label: status === "calculated" ? "Přesný snapshot" : status === "partial" ? "Částečná data" : "Data chybí",
+        className: status === "calculated" ? "badge badge-good" : "badge badge-warning",
+      };
+    }
+
+    function unitCard(row, compact = false) {
+      const definition = unitDefinition(row.tribe_id, row.unit_id);
+      const card = h("article", `unit-card troop-type${compact ? " compact" : ""}`);
+      card.dataset.tribeId = String(row.tribe_id ?? "");
+      card.dataset.unitId = String(row.unit_id);
+      const icon = unitIcon(definition, row.unit_id, compact ? 22 : 32);
+      const name = h("div", "unit-card-name", definition.name, h("div", "tiny muted", definition.tribe_name));
+      name.title = `${definition.name} · ${definition.tribe_name}`;
+      card.append(h("div", "unit-card-head", icon, name));
+      card.append(h("div", "unit-card-present", h("span", "small muted", "Přítomno"), h("strong", "number", formatUnitCount(row.present))));
+      const counts = h("dl", "unit-counts");
+      for (const category of ["home", "reinforcements", "moving", "elsewhere"]) {
+        counts.append(h("div", "", h("dt", "", UNIT_CATEGORY_NAMES[category]), h("dd", "", formatUnitCount(row[category]))));
+      }
+      card.append(counts);
+      return card;
+    }
+
+    function unitGrid(summary, compact = false) {
+      const rows = visibleUnitRows(summary);
+      if (!rows.length) {
+        const message = object(summary).status === "calculated" ? "Žádné jednotky." : "Přesné počty jednotek zatím nejsou k dispozici.";
+        return h("div", "empty small", message);
+      }
+      const grid = h("div", "unit-summary-grid");
+      for (const row of rows) grid.append(unitCard(row, compact));
+      return grid;
+    }
+
+    function unitTotals(summary) {
+      const grid = h("div", "troop-totals");
+      for (const category of UNIT_CATEGORIES) {
+        grid.append(h("div", "troop-total", h("div", "tiny muted", UNIT_CATEGORY_NAMES[category]), h("div", "troop-total-value number", formatUnitCount(object(summary)[category]))));
+      }
+      return grid;
+    }
+
+    function renderAccountUnitSummary() {
+      const summary = object(object(appState.stats).troop_summary);
+      const status = unitStatus(summary);
+      const badge = document.getElementById("unit-account-status");
+      badge.className = status.className;
+      badge.textContent = status.label;
+      const grid = document.getElementById("unit-summary-grid");
+      grid.replaceChildren(unitGrid(summary));
+      document.getElementById("unit-catalog-error").hidden = !unitCatalogError;
+    }
+
+    function overviewUnitsRow(village) {
+      const row = h("article", "overview-row units-row");
+      const open = h("button", "overview-village-button", text(village.name, `Vesnice ${village.id}`));
+      open.type = "button";
+      open.dataset.village = String(village.id);
+      open.title = "Otevřít jednotky ve vesnici";
+      const summary = object(village.troop_summary);
+      const status = unitStatus(summary);
+      const villageInfo = h("div", "overview-village", open, h("div", "tiny muted mt-1", `${coordinates(village)} · ${formatNumber(village.population)} obyvatel`), h("span", `${status.className} mt-1`, status.label));
+      const attacks = list(village.movements).filter(movement => movement.direction === "incoming" && ["attack", "raid"].includes(movement.type)).length;
+      if (attacks) villageInfo.append(h("span", "badge badge-critical mt-1", `Příchozí útok: ${attacks}`));
+      row.append(villageInfo, h("div", "overview-units overview-troops", unitGrid(summary, true)));
+      return row;
+    }
+
+    function unitsOverviewPanel() {
+      const table = h("div", "panel overview-table");
+      table.append(h("div", "overview-row overview-header units-row", h("div", "", "Vesnice"), h("div", "", "Jednotky")));
+      for (const village of list(appState.villages)) table.append(overviewUnitsRow(village));
+      return table;
+    }
+
+    function troopPanel(village) {
+      const summary = object(village.troop_summary);
+      const { wrapper, head } = section("Jednotky ve vesnici", "Domácí vojsko, podpora, vlastní jednotky na cestě a mimo vesnici");
+      const status = unitStatus(summary);
+      head.append(h("span", status.className, status.label));
+      wrapper.append(unitTotals(summary), unitGrid(summary));
+      wrapper.append(h("p", "small muted mt-3", "Přítomno je součet domácího vojska a podpory v této vesnici. Jednotky na cestě nebo mimo vesnici se do něj nezapočítávají. Počty se obnovují s novými herními pakety."));
+      if (unitCatalogError) wrapper.append(h("p", "small muted mt-2", "Katalog názvů a ikon není dostupný; neznámé jednotky jsou označeny neutrálně."));
+      return wrapper;
+    }
+
     function updateSummary() {
       const stats = object(appState.stats);
       const production = object(stats.total_production);
@@ -546,11 +730,11 @@
       for (const key of RESOURCE_KEYS) row.append(overviewResourceCell(village, key));
       const merchants = object(village.merchants);
       const merchantInfo = h("div", "overview-meta merchants number", `${formatNumber(merchants.free)} / ${formatNumber(merchants.total)}`);
-      merchantInfo.title = "Volní obchodníci / celkem";
+      merchantInfo.title = "Dostupní obchodníci / celkem";
       const queueCount = list(village.queue).length;
       const queueInfo = h("div", `overview-meta queue ${queueCount ? "" : "muted"}`, `${formatNumber(queueCount)} ve frontě`);
       const freeCount = list(village.queue).filter(item => item.free_finish).length;
-      if (freeCount) queueInfo.append(h("div", "tiny badge-good", `≤ 5 min zdarma`));
+      if (freeCount) queueInfo.append(h("div", "tiny badge-good", `≤ 5 min okamžitě zdarma`));
       row.append(merchantInfo, queueInfo);
       return row;
     }
@@ -748,6 +932,10 @@
         content.append(empty);
         return;
       }
+      if (dashboardMode === "units") {
+        content.append(unitsOverviewPanel());
+        return;
+      }
       content.append(optimizerPanel());
       const transport = transportPanel();
       if (transport) content.append(transport);
@@ -765,7 +953,7 @@
       const queue = list(village.queue);
       const freeCount = queue.filter(item => item.free_finish).length;
       head.append(h("span", `badge${queue.length ? " badge-good" : " badge-warning"}`, queue.length ? `${queue.length} ve frontě` : "Neaktivní stavební fronta"));
-      if (freeCount) head.append(h("span", "badge badge-good", `${freeCount}× lze urychlit zdarma`));
+      if (freeCount) head.append(h("span", "badge badge-good", `${freeCount}× okamžité dokončení zdarma`));
       if (!queue.length) {
         wrapper.append(h("div", "empty", "Stavební fronta je prázdná. Ve vesnici se právě nic nestaví."));
         return wrapper;
@@ -774,8 +962,8 @@
       for (const item of queue) {
         const row = h("div", `list-row flex flex-wrap items-center justify-between gap-3${item.free_finish ? " queue-free-finish" : ""}`);
         const info = h("div", "", h("div", "font-semibold", text(item.name, "Neznámá budova")), h("div", "small muted", `Pozice ${formatNumber(item.slot)} · úroveň ${formatNumber(item.level)} → ${formatNumber(item.target_level)}`));
-        if (item.master_builder) info.append(h("div", "tiny muted", item.waiting ? "Master Builder · čeká na uvolnění" : "Master Builder"));
-        if (item.free_finish) info.append(h("span", "badge badge-good mt-1", "Lze urychlit zdarma"));
+        if (item.master_builder) info.append(h("div", "tiny muted", item.waiting ? "Vyčkávací smyčka · čeká na uvolnění" : "Vyčkávací smyčka"));
+        if (item.free_finish) info.append(h("span", "badge badge-good mt-1", "Okamžité dokončení zdarma"));
         row.append(info);
         if (item.waiting) {
           row.append(h("div", "small muted", "Čeká ve frontě"));
@@ -819,6 +1007,21 @@
       return wrapper;
     }
 
+    function movementUnitList(movement) {
+      const raw = Array.isArray(movement.troops)
+        ? Object.fromEntries(movement.troops.map((count, index) => [String(index + 1), count]))
+        : object(movement.troops);
+      const entries = Object.entries(raw).filter(([, count]) => count === null || count === undefined || count === "" || !Number.isFinite(Number(count)) || Number(count) < 0 || Number(count) > 0);
+      if (!entries.length) return null;
+      const wrapper = h("div", "movement-units");
+      for (const [unitId, count] of entries) {
+        const definition = unitDefinition(movement.tribe_id, unitId);
+        const icon = unitIcon(definition, unitId, 25);
+        wrapper.append(h("span", "movement-unit", icon, h("span", "", definition.name), h("strong", "number", formatUnitCount(count))));
+      }
+      return wrapper;
+    }
+
     function movementRow(movement) {
       const type = MOVEMENT_NAMES[movement.type] ? movement.type : "other";
       const row = h("article", `list-row movement ${type}`);
@@ -826,8 +1029,8 @@
       row.append(title);
       row.append(h("div", "small muted mt-1", `${directionName(movement.direction)} · ID pohybu ${text(movement.id)}`));
       if (type === "trade") row.append(resourceList(movement.resources));
-      const troops = object(movement.troops);
-      if (Object.keys(troops).length) row.append(h("div", "tiny muted mt-2", `Jednotky: ${JSON.stringify(troops)}`));
+      const troops = movementUnitList(movement);
+      if (troops) row.append(troops);
       const timer = h("div", "small mt-2", "Dorazí za ", h("span", "number font-semibold", "00:00:00"));
       attributes(timer.lastChild, { "data-countdown": finite(movement.arrival_time, NaN), "data-expired": "00:00:00 – čekám na potvrzení příchodu" });
       row.append(timer);
@@ -835,7 +1038,7 @@
     }
 
     function movementSection(village, trade) {
-      const { wrapper, head } = section(trade ? "Přepravy surovin" : "Pohyby vojsk", trade ? "Aktivní příchozí a odchozí zásilky obchodníků" : "Útoky, loupeže, posily a ostatní pohyby jednotek");
+      const { wrapper, head } = section(trade ? "Přepravy surovin" : "Pohyby vojsk", trade ? "Aktivní příchozí a odchozí zásilky obchodníků" : "Útoky, loupeže, podpory a ostatní pohyby jednotek");
       const movements = list(village.movements).filter(movement => (movement.type === "trade") === trade);
       head.append(h("span", "badge", `${movements.length} aktivních`));
       if (!movements.length) {
@@ -855,13 +1058,18 @@
       const title = h("div", "mb-4 flex flex-wrap items-start justify-between gap-3");
       title.append(h("div", "", h("h2", "heading text-2xl", text(village.name, `Vesnice ${village.id}`)), h("p", "small muted mt-1", `${coordinates(village)} · ${formatNumber(village.population)} obyvatel · ID ${text(village.id)}`)));
       const merchants = object(village.merchants);
-      title.append(h("span", "badge", `Obchodníci: ${formatNumber(merchants.free)} volní / ${formatNumber(merchants.busy)} na cestě`));
+      if (dashboardMode !== "units") title.append(h("span", "badge", `Obchodníci: ${formatNumber(merchants.free)} dostupní / ${formatNumber(merchants.busy)} na cestě`));
       content.append(back, title);
+      if (dashboardMode === "units") {
+        content.append(troopPanel(village));
+        content.append(h("div", "mt-4", movementSection(village, false)));
+        return;
+      }
       content.append(resourceTable(village));
       content.append(h("div", "mt-4", renderQueue(village)));
       content.append(h("div", "mt-4", renderBuildingGrid(village, 1, 18, "Surovinová pole", "Vnější pozice 1–18")));
       content.append(h("div", "mt-4", renderBuildingGrid(village, 19, 40, "Budovy ve vesnici", "Vnitřní pozice 19–40; žlutě jsou označeny budovy ve stavební frontě")));
-      const merchantPanel = section("Obchodníci a pohyby", `Volní obchodníci: ${formatNumber(merchants.free)} · na cestě: ${formatNumber(merchants.busy)} · celkem: ${formatNumber(merchants.total)}`);
+      const merchantPanel = section("Obchodníci a pohyby", `Dostupní obchodníci: ${formatNumber(merchants.free)} · na cestě: ${formatNumber(merchants.busy)} · celkem: ${formatNumber(merchants.total)}`);
       merchantPanel.wrapper.append(h("div", "small muted", "Přepravy i jednotky jsou barevně a textově rozlišeny podle typu a směru."));
       content.append(h("div", "mt-4", merchantPanel.wrapper));
       content.append(h("div", "two-column mt-4", movementSection(village, true), movementSection(village, false)));
@@ -917,6 +1125,12 @@
     function render() {
       const villages = list(appState.villages);
       if (selectedView === "village" && !villages.some(village => String(village.id) === String(selectedVillageId))) selectedView = "overview";
+      const showUnits = dashboardMode === "units" && selectedView !== "debug";
+      dashboardModeBar.hidden = selectedView === "debug";
+      accountSummary.hidden = showUnits;
+      unitAccountSummary.hidden = !showUnits;
+      for (const button of dashboardModeBar.querySelectorAll("[data-dashboard-mode]")) button.setAttribute("aria-pressed", String(button.dataset.dashboardMode === dashboardMode));
+      renderAccountUnitSummary();
       updateSummary();
       content.replaceChildren();
       if (selectedView === "debug") renderDebug();
@@ -984,6 +1198,12 @@
         else timer.textContent = duration(finish - now);
       }
       renderAlerts(now);
+    }
+
+    function selectDashboardMode(mode) {
+      if (!["resources", "units"].includes(mode) || mode === dashboardMode) return;
+      dashboardMode = mode;
+      render();
     }
 
     function selectVillage(id) {
@@ -1086,6 +1306,24 @@
       }
     }
 
+    async function loadUnitCatalog() {
+      try {
+        const response = await fetch("/static/units/units.json", { cache: "force-cache" });
+        if (!response.ok) throw new Error("Katalog jednotek není dostupný");
+        const catalog = await response.json();
+        const tribes = Object.values(object(catalog && typeof catalog === "object" && !Array.isArray(catalog) ? catalog.tribes : {}));
+        const valid = tribes.length > 0 && tribes.every(tribe => {
+          const units = list(object(tribe).units);
+          return units.length > 0 && units.every(unit => Number.isFinite(Number(object(unit).id)) && text(object(unit).name, "").trim() && text(object(unit).icon, "").trim());
+        });
+        if (!valid) throw new Error("Katalog jednotek má neplatný tvar");
+        unitCatalog = catalog;
+      } catch (_) {
+        unitCatalogError = true;
+      }
+      if (dashboardMode === "units") render();
+    }
+
     async function runAction(url, confirmation, successMessage) {
       if (actionRunning) return;
       if (confirmation && !window.confirm(confirmation)) return;
@@ -1107,6 +1345,8 @@
     }
 
     document.addEventListener("click", event => {
+      const modeButton = event.target.closest("[data-dashboard-mode]");
+      if (modeButton) { selectDashboardMode(modeButton.dataset.dashboardMode); return; }
       const villageButton = event.target.closest("[data-village]");
       if (villageButton) { selectVillage(villageButton.dataset.village); return; }
       const viewButton = event.target.closest("[data-view]");
@@ -1119,6 +1359,7 @@
     window.setInterval(() => { if (!socket || socket.readyState !== WebSocket.OPEN) loadState(true); }, 5000);
 
     render();
+    loadUnitCatalog();
     loadState().finally(connectWebSocket);
   </script>
 </body>

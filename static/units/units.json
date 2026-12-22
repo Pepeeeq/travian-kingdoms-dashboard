@@ -1,0 +1,367 @@
+{
+  "source": "https://tk-kb.kingdoms.com/main.css",
+  "version": 6,
+  "tribes": {
+    "1": {
+      "name": "Římané",
+      "playable": true,
+      "units": [
+        {
+          "id": 1,
+          "name": "Legionář",
+          "icon": "/static/units/1-1.png",
+          "source_asset": "7c930103022d3ac1914f.png"
+        },
+        {
+          "id": 2,
+          "name": "Pretorián",
+          "icon": "/static/units/1-2.png",
+          "source_asset": "bb096d7dd9ed0c3fd4a2.png"
+        },
+        {
+          "id": 3,
+          "name": "Imperián",
+          "icon": "/static/units/1-3.png",
+          "source_asset": "c24b19300d105d7fd327.png"
+        },
+        {
+          "id": 4,
+          "name": "Equites Legáti",
+          "icon": "/static/units/1-4.png",
+          "source_asset": "2193aaf2ceec968d860b.png"
+        },
+        {
+          "id": 5,
+          "name": "Equites Imperatoris",
+          "icon": "/static/units/1-5.png",
+          "source_asset": "7d4189c7fa91c678709c.png"
+        },
+        {
+          "id": 6,
+          "name": "Equites Caesaris",
+          "icon": "/static/units/1-6.png",
+          "source_asset": "65d83bc012a8c799a2cb.png"
+        },
+        {
+          "id": 7,
+          "name": "Beranidlo",
+          "icon": "/static/units/1-7.png",
+          "source_asset": "fa9e147fb1919fcbfd55.png"
+        },
+        {
+          "id": 8,
+          "name": "Ohnivý katapult",
+          "icon": "/static/units/1-8.png",
+          "source_asset": "67a9645fe5a5d86b014b.png"
+        },
+        {
+          "id": 9,
+          "name": "Senátor",
+          "icon": "/static/units/1-9.png",
+          "source_asset": "b10d85418676a6a943ff.png"
+        },
+        {
+          "id": 10,
+          "name": "Osadník",
+          "icon": "/static/units/1-10.png",
+          "source_asset": "047caf94e8ed9c114f64.png"
+        },
+        {
+          "id": 11,
+          "name": "Hrdina",
+          "icon": "/static/units/hero.png",
+          "source_asset": "b5c9a6fca79eae6df15f.png"
+        }
+      ]
+    },
+    "2": {
+      "name": "Germáni",
+      "playable": true,
+      "units": [
+        {
+          "id": 1,
+          "name": "Pálkař",
+          "icon": "/static/units/2-1.png",
+          "source_asset": "cada85f81c64363b8e65.png"
+        },
+        {
+          "id": 2,
+          "name": "Oštěpař",
+          "icon": "/static/units/2-2.png",
+          "source_asset": "61e89e2e74195269f184.png"
+        },
+        {
+          "id": 3,
+          "name": "Sekerník",
+          "icon": "/static/units/2-3.png",
+          "source_asset": "2e5e094820a61481981d.png"
+        },
+        {
+          "id": 4,
+          "name": "Zvěd",
+          "icon": "/static/units/2-4.png",
+          "source_asset": "45b4065e61565539fe90.png"
+        },
+        {
+          "id": 5,
+          "name": "Rytíř",
+          "icon": "/static/units/2-5.png",
+          "source_asset": "79ef6cf16af1b41d0b67.png"
+        },
+        {
+          "id": 6,
+          "name": "Teuton jezdec",
+          "icon": "/static/units/2-6.png",
+          "source_asset": "44318358ab73715395dc.png"
+        },
+        {
+          "id": 7,
+          "name": "Beranidlo",
+          "icon": "/static/units/2-7.png",
+          "source_asset": "2bb8405e9e581810783b.png"
+        },
+        {
+          "id": 8,
+          "name": "Katapult",
+          "icon": "/static/units/2-8.png",
+          "source_asset": "4e33ad4a8d7560a25a30.png"
+        },
+        {
+          "id": 9,
+          "name": "Kmenový vůdce",
+          "icon": "/static/units/2-9.png",
+          "source_asset": "1657ed7312ad64bb4529.png"
+        },
+        {
+          "id": 10,
+          "name": "Osadník",
+          "icon": "/static/units/2-10.png",
+          "source_asset": "68939390855b858dae0c.png"
+        },
+        {
+          "id": 11,
+          "name": "Hrdina",
+          "icon": "/static/units/hero.png",
+          "source_asset": "b5c9a6fca79eae6df15f.png"
+        }
+      ]
+    },
+    "3": {
+      "name": "Galové",
+      "playable": true,
+      "units": [
+        {
+          "id": 1,
+          "name": "Falanga",
+          "icon": "/static/units/3-1.png",
+          "source_asset": "9fe83a315c45d46b8fd5.png"
+        },
+        {
+          "id": 2,
+          "name": "Šermíř",
+          "icon": "/static/units/3-2.png",
+          "source_asset": "9a657d795c8596856de1.png"
+        },
+        {
+          "id": 3,
+          "name": "Slídič",
+          "icon": "/static/units/3-3.png",
+          "source_asset": "63ea57358cbe6a441109.png"
+        },
+        {
+          "id": 4,
+          "name": "Theutates blesk",
+          "icon": "/static/units/3-4.png",
+          "source_asset": "1b080d502c527a1722e6.png"
+        },
+        {
+          "id": 5,
+          "name": "Druid jezdec",
+          "icon": "/static/units/3-5.png",
+          "source_asset": "c78214bc96fe4d206007.png"
+        },
+        {
+          "id": 6,
+          "name": "Haeduan",
+          "icon": "/static/units/3-6.png",
+          "source_asset": "17a0de35ef1b8b540653.png"
+        },
+        {
+          "id": 7,
+          "name": "Beranidlo",
+          "icon": "/static/units/3-7.png",
+          "source_asset": "8c69cef341af37d3af12.png"
+        },
+        {
+          "id": 8,
+          "name": "Válečný katapult",
+          "icon": "/static/units/3-8.png",
+          "source_asset": "4c75bda8023a8c461089.png"
+        },
+        {
+          "id": 9,
+          "name": "Náčelník",
+          "icon": "/static/units/3-9.png",
+          "source_asset": "12d6d4502954d85491fb.png"
+        },
+        {
+          "id": 10,
+          "name": "Osadník",
+          "icon": "/static/units/3-10.png",
+          "source_asset": "67bae2fbf7fc43fa6ac7.png"
+        },
+        {
+          "id": 11,
+          "name": "Hrdina",
+          "icon": "/static/units/hero.png",
+          "source_asset": "b5c9a6fca79eae6df15f.png"
+        }
+      ]
+    },
+    "4": {
+      "name": "Příroda",
+      "playable": false,
+      "units": [
+        {
+          "id": 1,
+          "name": "Krysa",
+          "icon": "/static/units/4-1.png",
+          "source_asset": "d4a1542481b6e419bd10.png"
+        },
+        {
+          "id": 2,
+          "name": "Pavouk",
+          "icon": "/static/units/4-2.png",
+          "source_asset": "e4abb280a3c73280cc48.png"
+        },
+        {
+          "id": 3,
+          "name": "Had",
+          "icon": "/static/units/4-3.png",
+          "source_asset": "3b3ca015343c42bc8fb1.png"
+        },
+        {
+          "id": 4,
+          "name": "Netopýr",
+          "icon": "/static/units/4-4.png",
+          "source_asset": "2c2bf7212472f9e60c02.png"
+        },
+        {
+          "id": 5,
+          "name": "Divočák",
+          "icon": "/static/units/4-5.png",
+          "source_asset": "cf5461022163c3e21dc8.png"
+        },
+        {
+          "id": 6,
+          "name": "Vlk",
+          "icon": "/static/units/4-6.png",
+          "source_asset": "abe44408bc80d546d6a8.png"
+        },
+        {
+          "id": 7,
+          "name": "Medvěd",
+          "icon": "/static/units/4-7.png",
+          "source_asset": "4206fab0edc62042d830.png"
+        },
+        {
+          "id": 8,
+          "name": "Krokodýl",
+          "icon": "/static/units/4-8.png",
+          "source_asset": "588e5af770a0969ee049.png"
+        },
+        {
+          "id": 9,
+          "name": "Tygr",
+          "icon": "/static/units/4-9.png",
+          "source_asset": "afb858434279f98d1cb1.png"
+        },
+        {
+          "id": 10,
+          "name": "Slon",
+          "icon": "/static/units/4-10.png",
+          "source_asset": "c04218334a64530223ea.png"
+        },
+        {
+          "id": 11,
+          "name": "Hrdina",
+          "icon": "/static/units/hero.png",
+          "source_asset": "b5c9a6fca79eae6df15f.png"
+        }
+      ]
+    },
+    "5": {
+      "name": "Nataři",
+      "playable": false,
+      "units": [
+        {
+          "id": 1,
+          "name": "Pikenýr",
+          "icon": "/static/units/5-1.png",
+          "source_asset": "ff184d24ed85172ceb70.png"
+        },
+        {
+          "id": 2,
+          "name": "Trnitý válečník",
+          "icon": "/static/units/5-2.png",
+          "source_asset": "f47e8e36811fe90b86ad.png"
+        },
+        {
+          "id": 3,
+          "name": "Strážce",
+          "icon": "/static/units/5-3.png",
+          "source_asset": "2561569011cc48dd8bc8.png"
+        },
+        {
+          "id": 4,
+          "name": "Slídič",
+          "icon": "/static/units/5-4.png",
+          "source_asset": "9976880ccdb88f21eb33.png"
+        },
+        {
+          "id": 5,
+          "name": "Jezdec se sekyrou",
+          "icon": "/static/units/5-5.png",
+          "source_asset": "286b2940f1c58a4b4b81.png"
+        },
+        {
+          "id": 6,
+          "name": "Natarský rytíř",
+          "icon": "/static/units/5-6.png",
+          "source_asset": "6f58e8952d55b3f4dab1.png"
+        },
+        {
+          "id": 7,
+          "name": "Válečný slon",
+          "icon": "/static/units/5-7.png",
+          "source_asset": "d1b9dbe5fd0d3686ac9b.png"
+        },
+        {
+          "id": 8,
+          "name": "Balista",
+          "icon": "/static/units/5-8.png",
+          "source_asset": "d683aa9586a1ae7e20d0.png"
+        },
+        {
+          "id": 9,
+          "name": "Natarský císař",
+          "icon": "/static/units/5-9.png",
+          "source_asset": "22d7897ef57b1a082995.png"
+        },
+        {
+          "id": 10,
+          "name": "Natarský X",
+          "icon": "/static/units/5-10.png",
+          "source_asset": "fabe05a624571c6aa152.png"
+        },
+        {
+          "id": 11,
+          "name": "Hrdina",
+          "icon": "/static/units/hero.png",
+          "source_asset": "b5c9a6fca79eae6df15f.png"
+        }
+      ]
+    }
+  },
+  "localization_source": "https://static.kingdoms.com/game/0.120.33/lang/cz.js"
+}

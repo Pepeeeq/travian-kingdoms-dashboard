@@ -2,9 +2,14 @@
 
 Stabilní lokální český dashboard.
 
+Repozitář obsahuje pouze runtime dashboardu, userscript, oficiální ikony surovin a jednotek a tento návod. Neobsahuje testy, herní databáze, zálohy, virtuální prostředí ani vývojové poznámky.
+
 ## Funkce
 
 - vesnice, skutečné zásoby a produkce surovin;
+- přepínač **Suroviny a produkce / Jednotky**;
+- souhrn vojska za účet a jednotlivé vesnice s oficiálními ikonami;
+- domácí jednotky, podpora, vojsko na cestě a mimo vesnici podle rasy a typu;
 - stavební fronty a ekonomická doporučení;
 - příchozí a odchozí pohyby;
 - obchodníci a jejich volná kapacita;
@@ -77,6 +82,12 @@ Zásilka může obsahovat více surovin najednou. Nedostatek se počítá v čas
 
 **Zásilky se neodesílají automaticky.** Panel pouze říká, co a kdy máte odeslat ručně. Tato backup varianta záměrně neobsahuje planner ani předpovědi externích událostí.
 
+## Přehled jednotek
+
+Přepínač v horní části dashboardu mění celou stránku mezi surovinami a jednotkami. Vojenský režim zobrazuje souhrn účtu, jednotky podle vesnic a detail s aktivními pohyby vojsk. Rasa a typ se berou z každého záznamu vojska, takže cizí podpora nedědí název ani ikonu domácí rasy. Karty jsou kompaktní a aktuální typy se vejdou na jeden desktopový řádek; dlouhé názvy mají plný text v tooltipu. Přírodní podpora (`tribeId=4`) se nezobrazuje ani nezapočítává do součtů.
+
+**Přítomno** je domácí vojsko plus podpora ve vesnici kromě přírody. **Na cestě** a **Mimo** jsou samostatné kategorie vlastního vojska. Při neúplné kolekci se dotčené hodnoty zobrazí jako `?`, nikoli jako falešná nula. Data se obnovují ze stejných read-only herních paketů jako zbytek dashboardu. Názvy jednotek a budov odpovídají [oficiální české lokalizaci herního klienta](https://static.kingdoms.com/game/0.120.33/lang/cz.js).
+
 ## Ukázková data a vymazání
 
 Tlačítko **Načíst ukázková data** nahradí aktuální snapshot ukázkovými vesnicemi. **Vymazat data** trvale odstraní lokálně uložený snapshot. Pro opětovné načtení skutečných dat obnovte hru a vyčkejte na nové pakety.
@@ -126,6 +137,7 @@ optimizer.py                 ekonomická simulace a doporučení
 transport.py                 okamžité obchodní zásilky a overflow
 static/index.html            webové rozhraní
 static/icons/                oficiální ikony čtyř surovin
+static/units/                katalog a oficiální ikony jednotek všech ras
 travian-dashboard.user.js    read-only userscript 1.4.1
 requirements.txt             Python závislosti
 start.bat                    spuštění a znovupoužití serveru na Windows

@@ -32,16 +32,16 @@ RESOURCE_KEYS = ("wood", "clay", "iron", "crop")
 BUILDING_NAMES = {
     1: "Dřevorubec", 2: "Hliněný důl", 3: "Železný důl", 4: "Obilné pole",
     5: "Pila", 6: "Cihelna", 7: "Slévárna", 8: "Mlýn", 9: "Pekárna",
-    10: "Sklad", 11: "Sýpka", 13: "Kovárna", 14: "Turnajové hřiště",
+    10: "Sklad surovin", 11: "Sýpka", 13: "Zbrojnice", 14: "Turnajové hřiště",
     15: "Hlavní budova", 16: "Shromaždiště", 17: "Tržiště",
-    18: "Velvyslanectví", 19: "Kasárna", 20: "Stáje", 21: "Dílna",
+    18: "Ambasáda", 19: "Kasárny", 20: "Stáje", 21: "Dílna",
     22: "Akademie", 23: "Úkryt", 24: "Radnice", 25: "Rezidence",
     26: "Palác", 27: "Pokladnice", 28: "Obchodní kancelář",
-    29: "Velká kasárna", 30: "Velké stáje", 31: "Hradby",
-    32: "Zemní val", 33: "Palisáda", 34: "Kameník", 35: "Pivovar",
-    36: "Pasti", 37: "Hrdinův dvůr", 38: "Velký sklad",
-    39: "Velká sýpka", 40: "Div světa", 41: "Napajedlo",
-    42: "Vodní příkop", 44: "Skrytá pokladnice",
+    29: "Velké kasárny", 30: "Velké stáje", 31: "Městská zeď",
+    32: "Zemní hráz", 33: "Palisáda", 34: "Kameník", 35: "Pivovar",
+    36: "Pasti", 38: "Velký sklad", 39: "Velká sýpka",
+    40: "Div světa", 41: "Koňské napajedlo", 42: "Vodní příkop",
+    43: "Natarská zeď", 44: "Čajovna",
 }
 
 RESOURCE_ALIASES = {
@@ -674,6 +674,204 @@ class WebSocketManager:
 MANAGER = WebSocketManager()
 
 
+TROOP_CATEGORIES = ("home", "reinforcements", "present", "moving", "elsewhere")
+TROOP_SOURCE_CATEGORIES = {
+    "stationary": ("home", "reinforcements", "present"),
+    "moving": ("moving",),
+    "elsewhere": ("elsewhere",),
+}
+
+
+def empty_troop_counts() -> dict[str, int | None]:
+    return {category: 0 for category in TROOP_CATEGORIES}
+
+
+def empty_troop_summary() -> dict[str, Any]:
+    return {
+        "status": "missing_data",
+        "sources": {
+            kind: {"complete": False, "updated_at": None}
+            for kind in TROOP_SOURCE_CATEGORIES
+        },
+        **empty_troop_counts(),
+        "units": [],
+    }
+
+
+def troop_units(value: Any) -> dict[str, int] | None:
+    """Parse local unit IDs without turning malformed or masked data into zeroes."""
+    if isinstance(value, list):
+        value = {str(index): count for index, count in enumerate(value, 1)}
+    if not isinstance(value, dict):
+        return None
+    result: dict[str, int] = {}
+    for unit_id, raw_count in value.items():
+        count = optional_number(raw_count)
+        if count is None or count < 0 or not count.is_integer():
+            return None
+        if count:
+            result[str(unit_id)] = int(count)
+    return result
+
+
+def reconcile_village_troop_records(records: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], set[str]]:
+    """Use the newest location for copies of one troop within a single village."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        grouped.setdefault(record["troop_id"], []).append(record)
+    resolved: list[dict[str, Any]] = []
+    unknown_sources: set[str] = set()
+    for group in grouped.values():
+        if len({record["category"] for record in group}) == 1:
+            resolved.extend(group)
+            continue
+        latest = max(number(record.get("updated_at")) for record in group)
+        newest = [record for record in group if number(record.get("updated_at")) == latest]
+        resolved.extend(newest)
+        categories = {record["category"] for record in newest}
+        if len(categories) > 1:
+            for kind, kind_categories in TROOP_SOURCE_CATEGORIES.items():
+                if categories.intersection(kind_categories):
+                    unknown_sources.add(kind)
+    return resolved, unknown_sources
+
+
+def village_troop_details(
+    cache: dict[str, dict[str, Any]], village_id: str,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, dict[str, Any]], set[str]]:
+    records: list[dict[str, Any]] = []
+    sources: dict[str, dict[str, Any]] = {}
+    unknown_sources: set[str] = set()
+    for kind in TROOP_SOURCE_CATEGORIES:
+        collection_name = f"Collection:Troops:{kind}:{village_id}"
+        entity = cache.get(collection_name, {})
+        data = as_dict(entity.get("data"))
+        complete = integer(data.get("operation")) == 1
+        sources[kind] = {
+            "complete": complete,
+            "updated_at": number(entity.get("updated_at")) or None,
+        }
+        if not complete:
+            continue
+        entries = data.get("cache")
+        if not isinstance(entries, list):
+            unknown_sources.add(kind)
+            continue
+        for index, entry in enumerate(entries):
+            troop = as_dict(entry.get("data")) if isinstance(entry, dict) else {}
+            if not troop:
+                unknown_sources.add(kind)
+                continue
+            origin_id = pick(troop, "villageId", "villageID", "village_id", default=None)
+            origin_id = str(origin_id) if origin_id not in (None, "") else None
+            if kind != "stationary" and origin_id is None:
+                unknown_sources.add(kind)
+                continue
+            if kind != "stationary" and origin_id != village_id:
+                continue
+            if kind == "stationary":
+                if origin_id is None:
+                    unknown_sources.add(kind)
+                    continue
+                category = "home" if origin_id == village_id else "reinforcements"
+            else:
+                category = kind
+            tribe_id = pick(troop, "tribeId", "tribe_id", "tribe", default=None)
+            # Nature reinforcements are intentionally excluded from both cards and totals.
+            if category == "reinforcements" and str(tribe_id) == "4":
+                continue
+            masked = normalized_key(pick(troop, "filter", default="")) == "mask"
+            masked = masked or normalized_key(pick(troop, "isMasked", default="")) in {"1", "true", "yes"}
+            if masked:
+                unknown_sources.add(kind)
+                continue
+            units = troop_units(pick(troop, "units", "troops", default=None))
+            if units is None:
+                unknown_sources.add(kind)
+                continue
+            troop_id = pick(troop, "troopId", "id", default=None)
+            if troop_id in (None, "") and isinstance(entry, dict):
+                entity_name = str(pick(entry, "name", default=""))
+                troop_id = entity_name.partition(":")[2] if entity_name.startswith("Troops:") else entity_name
+            if troop_id in (None, ""):
+                troop_id = f"{collection_name}:{index}"
+            records.append({
+                "troop_id": str(troop_id),
+                "tribe_id": "" if tribe_id in (None, "") else str(tribe_id),
+                "category": category,
+                "units": units,
+                "updated_at": number(entity.get("updated_at")),
+            })
+    records, reconciled_unknown_sources = reconcile_village_troop_records(records)
+    unknown_sources.update(reconciled_unknown_sources)
+    summary = summarize_troop_records(records, sources, unknown_sources)
+    return summary, records, sources, unknown_sources
+
+
+def summarize_troop_records(
+    records: list[dict[str, Any]],
+    sources: dict[str, dict[str, Any]],
+    unknown_sources: set[str],
+) -> dict[str, Any]:
+    """Aggregate unique troop entities; account moving troops can occur in two villages."""
+    unique: dict[tuple[str, str], dict[str, Any]] = {}
+    for record in records:
+        key = (record["category"], record["troop_id"])
+        previous = unique.get(key)
+        if previous is None or number(record.get("updated_at")) >= number(previous.get("updated_at")):
+            unique[key] = record
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for record in unique.values():
+        category = record["category"]
+        for unit_id, count in record["units"].items():
+            key = (record["tribe_id"], unit_id)
+            row = rows.setdefault(key, {
+                "tribe_id": record["tribe_id"] or None,
+                "unit_id": unit_id,
+                **empty_troop_counts(),
+            })
+            row[category] += count
+    known = {
+        category: all(
+            sources.get(kind, {}).get("complete", False) and kind not in unknown_sources
+            for kind, categories in TROOP_SOURCE_CATEGORIES.items() if category in categories
+        )
+        for category in TROOP_CATEGORIES
+    }
+    totals = empty_troop_counts()
+    for row in rows.values():
+        row["present"] = row["home"] + row["reinforcements"]
+        for category in TROOP_CATEGORIES:
+            if not known[category]:
+                row[category] = None
+            elif category != "present":
+                totals[category] += row[category]
+    totals["present"] = totals["home"] + totals["reinforcements"]
+    for category in TROOP_CATEGORIES:
+        if not known[category]:
+            totals[category] = None
+    complete_count = sum(bool(source.get("complete")) for source in sources.values())
+    status = (
+        "calculated" if complete_count == len(TROOP_SOURCE_CATEGORIES) and not unknown_sources
+        else "missing_data" if complete_count == 0
+        else "partial"
+    )
+    units = sorted(rows.values(), key=lambda row: (
+        integer(row["unit_id"], 10**9), integer(row["tribe_id"], 10**9),
+        str(row["tribe_id"] or ""), str(row["unit_id"]),
+    ))
+    return {
+        "status": status,
+        "sources": copy.deepcopy(sources),
+        **totals,
+        "units": units,
+    }
+
+
+def village_troop_summary(cache: dict[str, dict[str, Any]], village_id: str) -> dict[str, Any]:
+    return village_troop_details(cache, village_id)[0]
+
+
 def empty_village(village_id: str) -> dict[str, Any]:
     return {
         "id": village_id,
@@ -681,6 +879,8 @@ def empty_village(village_id: str) -> dict[str, Any]:
         "x": None,
         "y": None,
         "population": 0,
+        "tribe_id": None,
+        "troop_summary": empty_troop_summary(),
         "resources": {
             key: {"amount": 0.0, "production": 0.0, "capacity": 0.0, "updated_at": time.time()}
             for key in RESOURCE_KEYS
@@ -990,6 +1190,7 @@ def village_movements(
             "arrival_time": arrival,
             "resources": resources,
             "troops": json_safe(troops),
+            "tribe_id": pick(original, "tribeId", "tribe_id", "tribe", default=None),
         })
     movements = [item[1] for item in result.values()]
     movements.sort(key=lambda item: (item["arrival_time"] is None, item["arrival_time"] or 0, item["id"]))
@@ -1007,6 +1208,12 @@ def build_state() -> dict[str, Any]:
         name = pick(data, "name", "villageName", "title", default=None)
         names[village_id] = str(name) if name not in (None, "") else f"Vesnice {village_id}"
     villages: list[dict[str, Any]] = []
+    account_troop_records: list[dict[str, Any]] = []
+    account_troop_sources = {
+        kind: {"complete": bool(village_ids), "updated_at": None}
+        for kind in TROOP_SOURCE_CATEGORIES
+    }
+    account_unknown_troop_sources: set[str] = set()
     for village_id in village_ids:
         entity = cache.get(f"Village:{village_id}", {})
         data = as_dict(entity.get("data"))
@@ -1026,12 +1233,21 @@ def build_state() -> dict[str, Any]:
         x = pick(data, "x", default=pick(coordinates, "x", default=None))
         y = pick(data, "y", default=pick(coordinates, "y", default=None))
         buildings = village_buildings(cache, village_id)
+        troop_summary, troop_records, troop_sources, unknown_troop_sources = village_troop_details(cache, village_id)
+        account_troop_records.extend(troop_records)
+        account_unknown_troop_sources.update(unknown_troop_sources)
+        for kind, source in troop_sources.items():
+            account_troop_sources[kind]["complete"] = account_troop_sources[kind]["complete"] and source["complete"]
+            updated = number(source.get("updated_at"))
+            account_troop_sources[kind]["updated_at"] = max(number(account_troop_sources[kind]["updated_at"]), updated) or None
         village = empty_village(village_id)
         village.update({
             "name": names[village_id],
             "x": x,
             "y": y,
             "population": max(0, integer(pick(data, "population", "pop", "inhabitants", default=0))),
+            "tribe_id": pick(data, "tribeId", "tribe_id", "tribe", default=None),
+            "troop_summary": troop_summary,
             "resources": {
                 key: {
                     "amount": max(0.0, amounts[key]),
@@ -1070,6 +1286,9 @@ def build_state() -> dict[str, Any]:
             "limitations": [], "candidate_count": 0,
             "data_updated_at": last_packet, "stale": True,
         }
+    account_troop_summary = summarize_troop_records(
+        account_troop_records, account_troop_sources, account_unknown_troop_sources,
+    )
     return {
         "server_time": now,
         "last_packet": last_packet,
@@ -1080,6 +1299,7 @@ def build_state() -> dict[str, Any]:
             "total_production": total_production,
             "merchants_free": sum(village["merchants"]["free"] for village in villages),
             "merchants_total": sum(village["merchants"]["total"] for village in villages),
+            "troop_summary": account_troop_summary,
         },
     }
 
