@@ -33,6 +33,97 @@ def merchant_data(cache: dict[str, dict[str, Any]], village_id: str) -> dict[str
     return values
 
 
+def _endpoint(data: dict[str, Any], origin: bool) -> str | None:
+    keys = (
+        ("sourceVillageId", "fromVillageId", "originVillageId", "villageIdStart", "sourceId", "fromId", "originId")
+        if origin else
+        ("targetVillageId", "toVillageId", "destinationVillageId", "villageIdTarget", "targetId", "toId", "destinationId")
+    )
+    for key in keys:
+        value = data.get(key)
+        if isinstance(value, (str, int)):
+            return str(value)
+    for key in (("source", "from", "origin") if origin else ("target", "to", "destination")):
+        nested = data.get(key)
+        if isinstance(nested, dict):
+            value = nested.get("villageId", nested.get("id"))
+            if value is not None:
+                return str(value)
+        elif isinstance(nested, (str, int)):
+            return str(nested)
+    return None
+
+
+def _movement_resources(data: dict[str, Any]) -> dict[str, float]:
+    raw = None
+    for key in ("resources", "transportedResources", "shipmentResources", "res"):
+        if key in data:
+            raw = data[key]
+            break
+    result = {key: 0.0 for key in RESOURCE_KEYS}
+    if isinstance(raw, dict):
+        for index, resource in enumerate(RESOURCE_KEYS, 1):
+            value = raw.get(resource, raw.get(str(index)))
+            amount = number(value)
+            if amount is not None:
+                result[resource] = max(0.0, amount)
+    elif isinstance(raw, (list, tuple)):
+        for index, resource in enumerate(RESOURCE_KEYS):
+            if index < len(raw):
+                amount = number(raw[index])
+                if amount is not None:
+                    result[resource] = max(0.0, amount)
+    return result
+
+
+def trade_shipments_in_flight(cache: dict[str, dict[str, Any]], now: float) -> dict[tuple[str, str], dict[str, float]]:
+    """Resources already travelling between own villages, grouped by route."""
+    result: dict[tuple[str, str], dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for name, entity in cache.items():
+        entity_type = name.partition(":")[0]
+        if entity_type not in {"Movement", "Troops", "TroopsMovementInfo"}:
+            continue
+        original = data_of(entity)
+        data = original
+        if entity_type == "Troops":
+            movement = original.get("movement")
+            if not isinstance(movement, dict) or not movement:
+                continue
+            data = {**original, **movement}
+        origin = _endpoint(data, True)
+        destination = _endpoint(data, False)
+        if not origin or not destination:
+            continue
+        arrival = None
+        for key in ("arrivalTime", "timeEnd", "finishTime", "timeFinish", "endTime", "arrival"):
+            value = number(data.get(key))
+            if value is not None:
+                arrival = value
+                break
+        if arrival is None or arrival <= now:
+            continue
+        resources = _movement_resources(data)
+        if not any(amount > 0 for amount in resources.values()):
+            continue
+        for resource, amount in resources.items():
+            result[(origin, destination)][resource] += amount
+    return result
+
+
+def already_in_flight(
+    candidate: dict[str, Any],
+    in_flight: dict[tuple[str, str], dict[str, float]],
+) -> bool:
+    """A recommendation is obsolete when the same route already carries its full cargo."""
+    sent = in_flight.get((str(candidate["source_id"]), str(candidate["destination_id"])))
+    if not sent:
+        return False
+    for resource, amount in candidate["resources"].items():
+        if sent.get(resource, 0.0) + EPSILON < float(amount):
+            return False
+    return True
+
+
 def coordinates(data: dict[str, Any]) -> tuple[float, float] | None:
     for key in ("coordinates", "coordinate", "position"):
         value = data.get(key)
@@ -215,6 +306,8 @@ def build_transports(cache: dict[str, dict[str, Any]], now: float, optimizer_res
                     "reason": f"Zamezení ztráty {amount:.0f} {RESOURCE_NAMES[resource]} při přetečení",
                 })
 
+    in_flight = trade_shipments_in_flight(cache, now)
+    candidates = [item for item in candidates if not already_in_flight(item, in_flight)]
     candidates.sort(key=lambda item: (-item["benefit_seconds"], -item["overflow_saved"], item["travel_seconds"], item["source_name"], item["destination_name"]))
     accepted: list[dict[str, Any]] = []
     remaining: dict[tuple[str, str], float] = {}

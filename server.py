@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sqlite3
+import sys
 import threading
 import time
 import unicodedata
@@ -21,11 +22,31 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from night_plan import MAX_HORIZON_SECONDS, build_night_plan, resolve_wake_time
 from optimizer import optimizer_from_state
 from transport import build_transports
 
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+APP_VERSION = "2.0"
+
+
+def _bundle_dir() -> Path:
+    """Directory with bundled read-only assets (static) for source and frozen exe."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return Path(__file__).resolve().parent
+
+
+def _data_dir() -> Path:
+    """Writable directory next to the exe (or source) where the local database lives."""
+    if getattr(sys, "frozen", False):
+        override = os.environ.get("TK_DASHBOARD_DATA_DIR")
+        return Path(override) if override else Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+RESOURCE_DIR = _bundle_dir()
+BASE_DIR = _data_dir()
+STATIC_DIR = RESOURCE_DIR / "static"
 DB_PATH = Path(os.environ.get("TK_DASHBOARD_DB", str(BASE_DIR / "tk_dashboard.db")))
 RESOURCE_KEYS = ("wood", "clay", "iron", "crop")
 
@@ -1174,6 +1195,10 @@ def village_movements(
                 kind = "raid"
             elif attack_hint not in {"", "0", "false", "none"}:
                 kind = "attack"
+            elif any(value > 0 for value in resources.values()):
+                # Numeric movement type codes (for example 7, 12, 33 or 50) are
+                # merchant transports whenever the movement carries resources.
+                kind = "trade"
         movement_id = str(pick(data, "troopId", "id", default=name.partition(":")[2]))
         score = (2 if troops else 0) + (1 if any(resources.values()) else 0)
         result_key = (village_id, movement_id)
@@ -1197,9 +1222,15 @@ def village_movements(
     return movements
 
 
-def build_state() -> dict[str, Any]:
-    now = time.time()
-    cache, last_packet = STORE.snapshot()
+def build_state(
+    now: float | None = None,
+    cache: dict[str, dict[str, Any]] | None = None,
+    last_packet: float | None = None,
+) -> dict[str, Any]:
+    if now is None:
+        now = time.time()
+    if cache is None:
+        cache, last_packet = STORE.snapshot()
     village_ids = discover_villages(cache)
     names: dict[str, str] = {}
     for village_id in village_ids:
@@ -1401,9 +1432,51 @@ async def index() -> FileResponse:
     return FileResponse(index_path)
 
 
+@app.get("/api/health")
+async def api_health() -> dict[str, Any]:
+    return {
+        "app": "tk-dashboard",
+        "version": APP_VERSION,
+        "pid": os.getpid(),
+        "night_plan": True,
+        "instance": os.environ.get("TK_DESKTOP_INSTANCE", ""),
+        "frozen": bool(getattr(sys, "frozen", False)),
+        "server_time": time.time(),
+    }
+
+
 @app.get("/api/state")
 async def api_state() -> dict[str, Any]:
     return build_state()
+
+
+@app.get("/api/night-plan")
+async def api_night_plan(wake: str | None = None, wake_ts: float | None = None) -> dict[str, Any]:
+    now = time.time()
+    if wake_ts is not None:
+        wake_time = float(wake_ts)
+        if wake_time <= now + 30.0:
+            raise HTTPException(status_code=400, detail="Čas probuzení už proběhl. Zadej nový čas.")
+        if wake_time - now > MAX_HORIZON_SECONDS + 60.0:
+            raise HTTPException(status_code=400, detail="Noční plán podporuje horizont nejvýše 24 hodin.")
+    elif wake is not None:
+        try:
+            wake_time = resolve_wake_time(now, wake)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    else:
+        raise HTTPException(status_code=400, detail="Chybí čas probuzení. Použij parametr wake=HH:MM.")
+    cache, last_packet = STORE.snapshot()
+    state = build_state(now=now, cache=cache, last_packet=last_packet)
+    try:
+        plan = build_night_plan(
+            cache, now, wake_time,
+            optimizer_result=state.get("optimizer"), last_packet=last_packet,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    plan["wake_input"] = wake
+    return json_safe(plan)
 
 
 @app.post("/ingest")

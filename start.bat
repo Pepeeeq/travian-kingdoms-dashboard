@@ -39,7 +39,7 @@ echo Instaluji pozadovane balicky ...
 ".venv\Scripts\python.exe" -m pip install -r "requirements.txt"
 if errorlevel 1 goto install_error
 
-start "" /min powershell.exe -NoProfile -WindowStyle Hidden -Command "$ready=$false; for($i=0; $i -lt 30; $i++){try{$response=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8000/api/state' -TimeoutSec 1; if($response.StatusCode -eq 200){$ready=$true; break}}catch{}; Start-Sleep -Milliseconds 500}; if($ready){Start-Process 'http://127.0.0.1:8000'}"
+start "" /min powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "open-dashboard.ps1" -Url "http://127.0.0.1:8000"
 ".venv\Scripts\python.exe" -m uvicorn server:app --host 127.0.0.1 --port 8000
 if errorlevel 1 goto server_error
 exit /b 0

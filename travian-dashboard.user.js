@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Travian Kingdoms – lokální dashboard
 // @namespace    local.travian.kingdoms.dashboard
-// @version      1.4.1
+// @version      1.4.2
 // @description  Pasivně předává odpovědi Travian Kingdoms API lokálnímu dashboardu na localhostu.
 // @author       Lokální dashboard
 // @match        *://kingdoms.com/*
@@ -18,7 +18,7 @@
 
     const INGEST_URL = "http://127.0.0.1:8000/ingest";
     const MAX_QUEUE_SIZE = 300;
-    const POLL_DELAY_MS = 15000;
+    const POLL_DELAY_MS = 3000;
     const page = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
     const urlProperty = "__tkDashboardInterceptedUrl__";
     const methodProperty = "__tkDashboardRequestMethod__";
@@ -563,6 +563,7 @@
     } catch (error) {
         console.warn("[TK dashboard] XHR interceptor se nepodařilo nainstalovat.", error);
     }
-    setInterval(pollGameCache, 5000);
+    // Read-only cache:get obnova každé 3 sekundy i bez obnovení herní stránky.
+    setInterval(pollGameCache, 1000);
     console.info("[TK dashboard] Interceptor je aktivní. Lokální server: " + INGEST_URL);
 })();

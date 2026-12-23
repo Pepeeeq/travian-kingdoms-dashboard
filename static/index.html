@@ -4,12 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Lokální živý přehled účtu Travian Kingdoms, surovin, staveb, obchodníků a pohybů vojsk.">
-  <title>Travian Kingdoms – lokální přehled</title>
+  <title>Travian Kingdoms – přehled a noční plán</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b64be'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='28' font-weight='700' fill='white'%3ETK%3C/text%3E%3C/svg%3E">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"] } } } };
-  </script>
+  <meta name="theme-color" content="#070a12">
+  <link rel="stylesheet" href="/static/app.css">
   <style>
     :root {
       color-scheme: dark;
@@ -82,6 +80,7 @@
     .alert-item.critical .alert-icon { color: var(--serious); }
     .alert-item.good .alert-icon { color: #53c556; }
     .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .section-head[hidden] { display: none; }
     .section-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
     .section-subtitle { margin: .25rem 0 0; color: var(--muted); font-size: .8125rem; }
     .village-card { padding: 1.1rem; }
@@ -258,40 +257,293 @@
       .meter-fill { background: repeating-linear-gradient(45deg, CanvasText 0 2px, transparent 2px 4px); }
       .building.queued { border-width: 2px; }
     }
+    /* ---------- Premium shell and night plan ---------- */
+    :root {
+      --page: #070a12;
+      --surface: rgba(17, 24, 39, .72);
+      --surface-raised: rgba(24, 34, 53, .78);
+      --surface-hover: rgba(32, 44, 66, .9);
+      --border: rgba(255, 255, 255, .085);
+      --border-strong: rgba(255, 255, 255, .16);
+      --text: #f3f5fa;
+      --muted: #93a0b5;
+      --accent: #4c9bff;
+      --good: #34c759;
+      --warning: #ffb020;
+      --serious: #ff8a4c;
+      --critical: #ff453a;
+    }
+    html { background: var(--page); }
+    body {
+      background:
+        radial-gradient(1100px 560px at 12% -8%, rgba(37, 99, 235, .24), transparent 62%),
+        radial-gradient(900px 480px at 92% -4%, rgba(14, 165, 233, .12), transparent 58%),
+        radial-gradient(800px 600px at 50% 120%, rgba(30, 64, 175, .10), transparent 60%),
+        #070a12;
+      background-attachment: fixed;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .panel { background: linear-gradient(180deg, rgba(21, 30, 47, .80), rgba(12, 18, 30, .86)); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 22px 50px -28px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .045); backdrop-filter: blur(16px); }
+    .app-header { position: sticky; top: 0; z-index: 40; background: rgba(7, 10, 18, .74); border-bottom: 1px solid var(--border); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
+    .app-header-inner { max-width: 1480px; margin: 0 auto; padding: .8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .95rem; letter-spacing: .02em; color: #fff; background: linear-gradient(145deg, #5da7ff 0%, #2f6fe0 48%, #1d4fb8 100%); box-shadow: 0 8px 22px -8px rgba(59, 130, 246, .85), inset 0 1px 0 rgba(255, 255, 255, .35); }
+    .brand-title { margin: 0; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+    .brand-subtitle { margin: .1rem 0 0; font-size: .76rem; color: var(--muted); letter-spacing: .01em; }
+    .status-badge { background: rgba(15, 23, 42, .65); border-color: var(--border); }
+    .status-dot.online { background: #34c759; box-shadow: 0 0 0 4px rgba(52, 199, 89, .14), 0 0 12px rgba(52, 199, 89, .5); }
+    .header-packet { white-space: nowrap; }
+    .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: rgba(15, 23, 42, .62); color: var(--muted); cursor: pointer; list-style: none; font-size: 1.1rem; letter-spacing: .05em; user-select: none; }
+    .icon-button::-webkit-details-marker { display: none; }
+    .icon-button:hover { color: var(--text); background: var(--surface-hover); }
+    .header-menu { position: relative; }
+    .header-menu-panel { position: absolute; right: 0; top: calc(100% + .5rem); min-width: 220px; display: grid; gap: .2rem; padding: .4rem; background: rgba(15, 22, 36, .97); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .9); z-index: 60; }
+    .menu-item { display: block; width: 100%; padding: .55rem .7rem; border: 0; border-radius: 9px; background: transparent; color: var(--text); text-align: left; font-size: .82rem; font-weight: 550; }
+    .menu-item:hover { background: var(--surface-hover); }
+    .menu-item-danger { color: #ffb4ad; }
+    .menu-item-danger:hover { background: rgba(255, 69, 58, .12); }
+    .app-main { max-width: 1480px; margin: 0 auto; padding: 1.15rem 1.5rem 2.25rem; }
+    .app-footer { max-width: 1480px; margin: 0 auto; padding: 0 1.5rem 1.75rem; color: #7c899d; font-size: .74rem; line-height: 1.5; }
+    .dashboard-mode-bar { padding: .55rem .75rem; background: rgba(11, 17, 28, .72); border: 1px solid var(--border); border-radius: 16px; backdrop-filter: blur(16px); box-shadow: 0 14px 34px -24px rgba(0, 0, 0, .9); justify-content: center; }
+    .mode-switch { background: rgba(8, 13, 22, .75); border-color: var(--border); padding: .28rem; border-radius: 13px; gap: .2rem; }
+    .mode-button { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .5rem .95rem; color: #a8b4c7; border-radius: 10px; font-weight: 650; font-size: .84rem; letter-spacing: -.01em; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+    .mode-button:hover { color: var(--text); background: rgba(255, 255, 255, .055); }
+    .mode-button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #4b93f7 0%, #2568da 100%); border-color: rgba(255, 255, 255, .16); box-shadow: 0 8px 20px -8px rgba(59, 130, 246, .85), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    .mode-icon { width: 16px; height: 16px; flex: 0 0 auto; opacity: .92; }
+    .metric { padding: .85rem 1rem; }
+    .metric-value { font-size: clamp(1.2rem, 1.6vw, 1.5rem); letter-spacing: -.03em; }
+    .metric > .small.muted:first-child { text-transform: uppercase; font-size: .67rem; letter-spacing: .07em; font-weight: 650; }
+    .resource-card { padding: 1.1rem; background: linear-gradient(180deg, rgba(21, 30, 47, .82), rgba(12, 18, 30, .88)); }
+    .resource-amount { font-size: 1.55rem; letter-spacing: -.03em; }
+    .meter { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .07); }
+    .meter-fill { border-radius: 999px; background: linear-gradient(90deg, #2f9e57, #4ad06a); }
+    .resource-overflow .meter { background: rgba(255, 69, 58, .16); }
+    .resource-overflow .meter-fill { background: linear-gradient(90deg, #d3382f, #ff5a4f); }
+    .alert-shell { padding: .95rem 1.1rem; }
+    .alert-icon { width: 23px; height: 23px; }
+    .overview-table { border-radius: 18px; }
+    .overview-row { padding: .7rem .95rem; gap: .8rem; }
+    .overview-header { color: #8b98ad; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; background: rgba(255, 255, 255, .025); }
+    .overview-village-button:hover { color: #8dc0ff; }
+    .overview-eta { margin-top: .22rem; min-height: 1em; font-variant-numeric: tabular-nums; letter-spacing: -.005em; }
+    .eta-warn { color: #ffc46b; }
+    .eta-danger { color: #ff8d85; font-weight: 650; }
+    .optimizer-panel { padding: .95rem 1.05rem; }
+    .optimizer-head h2 { font-size: 1rem; letter-spacing: -.015em; }
+    .optimizer-row { padding: .72rem 0; }
+    .badge { background: rgba(255, 255, 255, .055); border-color: var(--border); font-weight: 650; padding: .28rem .58rem; }
+    .badge-good { color: #a7f3bd; border-color: rgba(52, 199, 89, .38); background: rgba(52, 199, 89, .10); }
+    .badge-warning { color: #ffd58a; border-color: rgba(255, 176, 32, .38); background: rgba(255, 176, 32, .09); }
+    .badge-critical { color: #ffb3ad; border-color: rgba(255, 69, 58, .42); background: rgba(255, 69, 58, .10); }
+    .empty { border-color: rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .015); }
+    .button { border-radius: 11px; font-weight: 650; }
+    .button-primary { background: linear-gradient(180deg, #4b93f7, #2568da); border-color: rgba(255, 255, 255, .16); box-shadow: 0 8px 20px -10px rgba(59, 130, 246, .8); }
+    .button-primary:hover { background: linear-gradient(180deg, #5a9ffc, #2f73e6); }
+    .night-page { display: grid; gap: 1rem; }
+    .night-hero { padding: 1.35rem 1.45rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 1.25rem; align-items: center; background: linear-gradient(135deg, rgba(30, 58, 138, .36), rgba(15, 23, 42, .82) 46%, rgba(12, 18, 30, .9)); position: relative; overflow: hidden; }
+    .night-hero::after { content: ""; position: absolute; inset: auto -10% -60% auto; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(96, 165, 250, .18), transparent 65%); pointer-events: none; }
+    .night-hero-copy { position: relative; z-index: 1; min-width: 0; }
+    .night-eyebrow { display: inline-flex; align-items: center; gap: .45rem; text-transform: uppercase; letter-spacing: .14em; font-size: .67rem; font-weight: 750; color: #8db9ff; }
+    .night-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+    .night-hero h2 { margin: .45rem 0 0; font-size: clamp(1.45rem, 2.4vw, 2rem); letter-spacing: -.035em; line-height: 1.1; font-weight: 750; }
+    .night-hero p { margin: .55rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.5; max-width: 62ch; }
+    .night-controls { position: relative; z-index: 1; display: grid; gap: .6rem; padding: 1rem; border-radius: 16px; background: rgba(7, 11, 20, .58); border: 1px solid var(--border); }
+    .night-control-label { font-size: .67rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+    .night-time-input { width: 100%; height: 52px; padding: 0 .8rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #fff; background: rgba(13, 20, 34, .9); border: 1px solid var(--border-strong); border-radius: 12px; color-scheme: dark; }
+    .night-time-input:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 4px rgba(59, 130, 246, .20); }
+    .night-presets { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .night-preset { min-height: 32px; padding: .3rem .62rem; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, .035); color: #b8c4d6; font-size: .76rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .night-preset:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    .night-preset[aria-pressed="true"] { background: rgba(59, 130, 246, .18); border-color: rgba(96, 165, 250, .55); color: #dbeafe; }
+    .night-wake-meta { font-size: .8rem; color: #b9c5d6; line-height: 1.45; min-height: 1.2em; }
+    .night-control-footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .72rem; color: var(--muted); }
+    .night-refresh { min-height: 34px; padding: .35rem .7rem; border-radius: 9px; border: 1px solid var(--border); background: rgba(255, 255, 255, .05); color: #dbe3ef; font-size: .76rem; font-weight: 650; display: inline-flex; gap: .4rem; align-items: center; }
+    .night-refresh:hover { background: rgba(255, 255, 255, .1); }
+    .night-body { display: grid; gap: 1rem; }
+    .night-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; }
+    .night-stat { padding: .9rem 1rem; min-width: 0; }
+    .night-stat-label { display: flex; align-items: center; gap: .4rem; font-size: .66rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; }
+    .night-stat-label .night-icon { width: 15px; height: 15px; }
+    .night-stat-value { margin-top: .4rem; font-size: 1.45rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .night-stat-sub { margin-top: .35rem; font-size: .74rem; color: var(--muted); line-height: 1.4; }
+    .night-stat.tone-good .night-stat-value { color: #7ee29a; }
+    .night-stat.tone-warn .night-stat-value { color: #ffd071; }
+    .night-stat.tone-critical .night-stat-value { color: #ff8c84; }
+    .night-stat.tone-accent .night-stat-value { color: #8dc0ff; }
+    .night-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr); gap: 1rem; align-items: start; }
+    .night-col { display: grid; gap: 1rem; min-width: 0; }
+    .night-section { padding: 1.05rem 1.15rem; min-width: 0; }
+    .night-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+    .night-section-title { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: -.015em; display: flex; align-items: center; gap: .5rem; }
+    .night-section-title .night-icon { color: #93b9ef; }
+    .night-section-sub { margin: .22rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .night-calm { display: flex; align-items: flex-start; gap: .75rem; padding: .9rem 1rem; border-radius: 14px; background: rgba(52, 199, 89, .08); border: 1px solid rgba(52, 199, 89, .24); color: #c9f7d6; }
+    .night-calm .night-icon { color: #5fe083; margin-top: .1rem; }
+    .night-calm strong { display: block; font-size: .9rem; }
+    .night-calm span { display: block; margin-top: .15rem; font-size: .77rem; color: #a9d7b8; line-height: 1.45; }
+    .night-actions { display: grid; gap: .65rem; }
+    .night-action { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: .75rem; align-items: start; padding: .85rem .9rem; border-radius: 14px; background: rgba(15, 23, 38, .66); border: 1px solid var(--border); transition: border-color .18s ease, background .18s ease; }
+    .night-action:hover { border-color: var(--border-strong); background: rgba(20, 30, 49, .8); }
+    .night-action.priority-critical { border-left: 3px solid #ff6a5e; }
+    .night-action.priority-high { border-left: 3px solid #ffb020; }
+    .night-action.priority-normal { border-left: 3px solid #60a5fa; }
+    .night-action-index { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(96, 165, 250, .16); border: 1px solid rgba(96, 165, 250, .35); color: #bfdbfe; font-size: .76rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .night-action-main { min-width: 0; }
+    .night-action-kicker { font-size: .65rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 750; color: #8fb8f5; }
+    .night-action-title { margin-top: .18rem; font-size: .95rem; font-weight: 700; letter-spacing: -.012em; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; line-height: 1.3; }
+    .night-action-detail { margin-top: .35rem; color: var(--muted); font-size: .77rem; line-height: 1.45; }
+    .night-action-meta { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .35rem .85rem; align-items: center; font-size: .74rem; color: #aebbd0; }
+    .night-action-side { text-align: right; display: grid; gap: .35rem; justify-items: end; }
+    .night-save-badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .55rem; border-radius: 999px; background: rgba(52, 199, 89, .13); border: 1px solid rgba(52, 199, 89, .34); color: #9ff0b6; font-weight: 700; font-size: .74rem; white-space: nowrap; }
+    .resource-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem .45rem; align-items: center; }
+    .resource-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .16rem .42rem .16rem .24rem; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--border); font-size: .76rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .resource-chip .resource-mark { width: 17px; height: 17px; }
+    .link-button { padding: 0; border: 0; background: none; color: #cfe1ff; font-weight: 700; font-size: inherit; text-align: left; cursor: pointer; }
+    .link-button:hover { color: #fff; text-decoration: underline; }
+    .night-auto-box { margin-top: .8rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+    .night-auto-title { display: flex; align-items: center; gap: .4rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; margin-bottom: .45rem; }
+    .night-auto-list { display: grid; gap: .45rem; }
+    .night-auto-item { display: flex; gap: .6rem; align-items: flex-start; font-size: .78rem; color: #b7c3d5; line-height: 1.45; }
+    .night-time-pill { flex: 0 0 auto; min-width: 44px; text-align: center; padding: .13rem .35rem; border-radius: 6px; background: rgba(148, 163, 184, .14); color: #d8e2f0; font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .night-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+    .night-event { display: grid; grid-template-columns: 52px 18px minmax(0, 1fr); gap: .55rem; align-items: start; padding: .55rem 0; }
+    .night-event + .night-event { border-top: 1px solid rgba(255, 255, 255, .055); }
+    .night-event-time { font-size: .76rem; font-weight: 700; color: #c4cfde; font-variant-numeric: tabular-nums; padding-top: .06rem; }
+    .night-event-dot { width: 9px; height: 9px; border-radius: 50%; margin: .32rem auto 0; background: #64748b; box-shadow: 0 0 0 4px rgba(100, 116, 139, .12); }
+    .night-event[data-kind="transport_departure"] .night-event-dot { background: #60a5fa; box-shadow: 0 0 0 4px rgba(96, 165, 250, .16); }
+    .night-event[data-kind="transport_arrival"] .night-event-dot { background: #2dd4bf; box-shadow: 0 0 0 4px rgba(45, 212, 191, .14); }
+    .night-event[data-kind="building_complete"] .night-event-dot { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, .15); }
+    .night-event[data-kind="waiting_start"] .night-event-dot, .night-event[data-kind="waiting_complete"] .night-event-dot { background: #c084fc; box-shadow: 0 0 0 4px rgba(192, 132, 252, .15); }
+    .night-event[data-kind="trade_arrival"] .night-event-dot { background: #38bdf8; box-shadow: 0 0 0 4px rgba(56, 189, 248, .14); }
+    .night-event[data-kind="overflow"] .night-event-dot, .night-event[data-kind="crop_depletion"] .night-event-dot { background: #ff5a4f; box-shadow: 0 0 0 4px rgba(255, 90, 79, .16); }
+    .night-event.is-wake .night-event-dot { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .18); }
+    .night-event-title { font-size: .83rem; font-weight: 650; color: #e8edf5; line-height: 1.35; }
+    .night-event-detail { margin-top: .12rem; font-size: .74rem; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+    .night-event.severity-warning .night-event-title { color: #ffd071; }
+    .night-event.severity-critical .night-event-title { color: #ff9189; }
+    .morning-list { display: grid; gap: .55rem; }
+    .morning-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: .6rem; padding: .75rem .8rem; border-radius: 13px; background: rgba(15, 23, 38, .6); border: 1px solid var(--border); border-left: 3px solid #64748b; }
+    .morning-item.severity-critical { border-left-color: #ff5a4f; background: rgba(255, 69, 58, .06); }
+    .morning-item.severity-warning { border-left-color: #ffb020; background: rgba(255, 176, 32, .05); }
+    .morning-item.severity-action { border-left-color: #60a5fa; background: rgba(96, 165, 250, .055); }
+    .morning-item-icon { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .06); color: #b9c5d6; }
+    .morning-item-icon .night-icon { width: 14px; height: 14px; }
+    .morning-item.severity-critical .morning-item-icon { color: #ff8c84; background: rgba(255, 69, 58, .14); }
+    .morning-item.severity-warning .morning-item-icon { color: #ffc46b; background: rgba(255, 176, 32, .13); }
+    .morning-item.severity-action .morning-item-icon { color: #93c5fd; background: rgba(96, 165, 250, .14); }
+    .morning-item-title { font-size: .84rem; font-weight: 700; color: #edf1f7; line-height: 1.35; }
+    .morning-item-detail { margin-top: .15rem; font-size: .75rem; color: var(--muted); line-height: 1.45; }
+    .night-village-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: .8rem; }
+    .night-village { padding: .95rem 1rem; border-radius: 16px; background: rgba(15, 23, 38, .62); border: 1px solid var(--border); min-width: 0; }
+    .night-village-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; margin-bottom: .65rem; }
+    .night-village-name { font-size: .93rem; font-weight: 750; letter-spacing: -.015em; }
+    .night-village-meta { margin-top: .12rem; font-size: .71rem; color: var(--muted); }
+    .night-res-list { display: grid; gap: .5rem; }
+    .night-res-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: .55rem; align-items: center; }
+    .night-res-name { display: flex; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 650; }
+    .night-res-name .resource-mark { width: 20px; height: 20px; }
+    .night-res-main { min-width: 0; }
+    .night-res-values { display: flex; justify-content: space-between; gap: .4rem; font-size: .73rem; font-variant-numeric: tabular-nums; }
+    .night-res-arrow { color: var(--muted); padding: 0 .15rem; }
+    .night-res-main .meter { height: 5px; margin-top: .25rem; }
+    .night-res-main .meter-fill { transition: none; }
+    .night-res-side { font-size: .69rem; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .night-res-note { grid-column: 2 / -1; margin-top: -.2rem; font-size: .69rem; line-height: 1.35; color: var(--muted); }
+    .night-res-note.good { color: #92e0a8; }
+    .night-res-note.warn { color: #ffc46b; }
+    .night-res-note.danger { color: #ff8c84; }
+    .night-village-extra { margin-top: .65rem; padding-top: .6rem; border-top: 1px solid var(--border); display: grid; gap: .35rem; font-size: .73rem; color: #aebbd0; line-height: 1.4; }
+    .night-village-extra-row { display: flex; gap: .45rem; align-items: flex-start; }
+    .night-village-extra-row .night-icon { width: 15px; height: 15px; margin-top: .1rem; color: #9fb1c9; }
+    .night-banner { display: flex; gap: .65rem; align-items: flex-start; padding: .85rem 1rem; border-radius: 14px; background: rgba(255, 176, 32, .08); border: 1px solid rgba(255, 176, 32, .28); color: #ffe0a8; font-size: .8rem; line-height: 1.45; }
+    .night-banner.critical { background: rgba(255, 69, 58, .09); border-color: rgba(255, 69, 58, .32); color: #ffc0ba; }
+    .night-banner.good { background: rgba(52, 199, 89, .08); border-color: rgba(52, 199, 89, .26); color: #c9f7d6; }
+    .night-banner strong { display: block; font-size: .84rem; }
+    .night-banner span { display: block; margin-top: .12rem; }
+    .night-loading { padding: 1.25rem; display: grid; gap: .7rem; }
+    .night-skeleton { height: 14px; border-radius: 999px; background: linear-gradient(90deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .12) 50%, rgba(255, 255, 255, .05) 100%); background-size: 200% 100%; animation: night-shimmer 1.4s linear infinite; }
+    .night-skeleton.tall { height: 44px; border-radius: 12px; }
+    @keyframes night-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .night-error { padding: 1.2rem; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; color: #ffc0ba; }
+    .night-limitations { padding: .9rem 1.1rem; }
+    .night-limitations summary { cursor: pointer; font-size: .8rem; font-weight: 650; color: #b8c4d6; }
+    .night-limitations ul { margin: .6rem 0 0; padding-left: 1.15rem; color: var(--muted); font-size: .75rem; line-height: 1.55; }
+    .night-limitations .issue { margin-top: .35rem; color: #ffd071; font-size: .75rem; }
+    @media (max-width: 1150px) {
+      .night-hero { grid-template-columns: 1fr; }
+      .night-layout { grid-template-columns: 1fr; }
+      .night-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 800px) {
+      .app-header-inner { padding: .7rem 1rem; }
+      .app-main { padding: 1rem 1rem 2rem; }
+      .app-footer { padding: 0 1rem 1.5rem; }
+      .night-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .night-action { grid-template-columns: 26px minmax(0, 1fr); }
+      .night-action-side { grid-column: 2 / -1; justify-items: start; text-align: left; display: flex; flex-wrap: wrap; }
+    }
+    @media (max-width: 420px) {
+      .night-stats { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .night-res-row { grid-template-columns: 74px minmax(0, 1fr); }
+      .night-res-side { display: none; }
+      .night-time-input { font-size: 1.35rem; }
+      .header-packet { display: none; }
+      .mode-button { font-size: .78rem; padding: .45rem .6rem; gap: .35rem; }
+      .dashboard-mode-bar > span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .night-skeleton { animation: none; } }
+    .night-save-badge .night-icon { width: 13px; height: 13px; }
+    .night-banner .night-icon { width: 18px; height: 18px; margin-top: .15rem; color: #ffcf7a; flex: 0 0 auto; }
+    .night-banner.good .night-icon { color: #5fe083; }
+    .night-banner.critical .night-icon { color: #ff8c84; }
+    .night-auto-title .night-icon { width: 14px; height: 14px; }
+    .night-error .button { flex: 0 0 auto; }
+
   </style>
 </head>
 <body>
-  <header hidden class="border-b border-white/10 bg-slate-950/75 backdrop-blur">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4">
-      <div class="flex flex-wrap items-center justify-between gap-4">
+  <header class="app-header" hidden>
+    <div class="app-header-inner">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="brand-mark" aria-hidden="true">TK</span>
         <div class="min-w-0">
-          <div class="flex items-center gap-3">
-            <span class="inline-flex w-10 h-10 items-center justify-center rounded-xl bg-blue-600/20 border border-blue-400/30 font-black text-blue-200" aria-hidden="true">TK</span>
-            <div>
-              <h1 class="heading text-xl sm:text-2xl">Travian Kingdoms</h1>
-              <p class="muted small">Lokální přehled a optimalizace účtu</p>
-            </div>
-          </div>
-        </div>
-        <div class="header-actions flex flex-wrap items-center gap-2">
-          <button id="mock-button" class="button button-primary" type="button" title="Nahradí aktuální data třemi ukázkovými vesnicemi">Načíst ukázková data</button>
-          <button id="reset-button" class="button button-danger" type="button" title="Trvale odstraní všechna uložená data z lokální databáze">Vymazat data</button>
+          <h1 class="brand-title">Travian Kingdoms</h1>
+          <p class="brand-subtitle">Lokální přehled &amp; noční plán</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4">
+      <div class="header-actions flex flex-wrap items-center gap-2">
         <span id="connection-badge" class="status-badge" role="status" aria-live="polite"><span id="connection-dot" class="status-dot" aria-hidden="true"></span><span id="connection-text">Odpojeno</span></span>
-        <span id="last-packet" class="muted small">Poslední paket: zatím žádný</span>
+        <span id="last-packet" class="muted small header-packet">Poslední paket: zatím žádný</span>
         <span id="reconnect-info" class="muted small" aria-live="polite"></span>
+        <details class="header-menu">
+          <summary class="icon-button" aria-label="Nástroje a data" title="Nástroje a data">⋯</summary>
+          <div class="header-menu-panel">
+            <button type="button" class="menu-item" data-view="debug">Surová data (Debug)</button>
+            <button id="mock-button" class="menu-item" type="button" title="Nahradí aktuální data třemi ukázkovými vesnicemi">Načíst ukázková data</button>
+            <button id="reset-button" class="menu-item menu-item-danger" type="button" title="Trvale odstraní všechna uložená data z lokální databáze">Vymazat data</button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
 
-  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
+  <main class="app-main">
     <div id="dashboard-mode-bar" class="dashboard-mode-bar">
-      <span class="small muted">Stránka dashboardu</span>
       <div class="mode-switch" role="group" aria-label="Obsah dashboardu">
-        <button class="mode-button" type="button" data-dashboard-mode="resources" aria-pressed="true" aria-controls="account-summary unit-account-summary content">Suroviny a produkce</button>
-        <button class="mode-button" type="button" data-dashboard-mode="units" aria-pressed="false" aria-controls="account-summary unit-account-summary content">Jednotky</button>
+        <button class="mode-button" type="button" data-dashboard-mode="resources" aria-pressed="true" aria-controls="account-summary unit-account-summary content">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Suroviny a produkce
+        </button>
+        <button class="mode-button" type="button" data-dashboard-mode="units" aria-pressed="false" aria-controls="account-summary unit-account-summary content">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.1 7.5 9.8 4.4-1.7 7.5-5.2 7.5-9.8V6L12 3Z"/><path d="M9 12.2 11.2 14.5 15.2 10"/></svg>
+          Jednotky
+        </button>
+        <button class="mode-button" type="button" data-dashboard-mode="night" aria-pressed="false" aria-controls="account-summary unit-account-summary content">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+          Noční plán
+        </button>
       </div>
     </div>
     <div id="account-summary" class="account-summary">
@@ -316,7 +568,7 @@
     </div>
 
     <section id="unit-account-summary" class="unit-account-summary" aria-label="Souhrn jednotek účtu" hidden>
-      <div class="section-head">
+      <div class="section-head" hidden>
         <div><h2 class="section-title">Jednotky v celém účtu</h2><p class="section-subtitle">Přítomno znamená domácí vojsko a podpora ve vesnicích. Vlastní jednotky na cestě a mimo vesnice jsou samostatné kategorie.</p></div>
         <span id="unit-account-status" class="badge">Načítám data</span>
       </div>
@@ -333,8 +585,8 @@
     </div>
   </main>
 
-  <footer hidden class="max-w-[1600px] mx-auto px-6 pb-6 muted tiny">
-    Zásoby a časovače se přepočítávají každou sekundu. Přesné hodnoty se aktualizují po každém zachyceném paketu.
+  <footer class="app-footer" hidden>
+    Dashboard je pasivní — nic neodesílá do hry. Data doplňuje read-only userscript Tampermonkey; zásoby a časovače se přepočítávají každou sekundu.
   </footer>
   <div id="toasts" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
   <noscript><div class="panel m-4 p-4">Pro zobrazení živého dashboardu je nutné povolit JavaScript.</div></noscript>
@@ -400,7 +652,11 @@
     }
     function coordinates(village) { return `(${text(village.x, "?")}|${text(village.y, "?")})`; }
     function villageById(id) { return list(appState.villages).find(village => String(village.id) === String(id)); }
-    function movementName(type) { return MOVEMENT_NAMES[type] || "Jiný pohyb"; }
+    function movementName(type) {
+      const key = String(type ?? "");
+      if (MOVEMENT_NAMES[key]) return MOVEMENT_NAMES[key];
+      return /^\d+$/.test(key) ? `Jiný pohyb (typ ${key})` : "Jiný pohyb";
+    }
     function directionName(direction) { return DIRECTION_NAMES[direction] || DIRECTION_NAMES.unknown; }
 
     function h(tag, className, ...children) {
@@ -601,9 +857,11 @@
     }
 
     function unitsOverviewPanel() {
+      const villages = list(appState.villages).filter(village => visibleUnitRows(object(village.troop_summary)).length > 0);
+      if (!villages.length) return h("div", "panel empty", "Žádné vesnice s jednotkami.");
       const table = h("div", "panel overview-table");
       table.append(h("div", "overview-row overview-header units-row", h("div", "", "Vesnice"), h("div", "", "Jednotky")));
-      for (const village of list(appState.villages)) table.append(overviewUnitsRow(village));
+      for (const village of villages) table.append(overviewUnitsRow(village));
       return table;
     }
 
@@ -658,6 +916,20 @@
               signature: `overflow-${village.id}-${key}-${Math.ceil(seconds)}`
             });
           }
+          if (key === "crop") {
+            const crop = currentResource(object(object(village.resources).crop), nowSeconds);
+            if (crop.production < 0 && crop.amount > 0) {
+              const remaining = crop.amount * 3600 / -crop.production;
+              if (remaining < 43200) {
+                result.push({
+                  severity: remaining <= 7200 ? "critical" : "warning",
+                  title: "Obilí brzy dojde",
+                  detail: `${name} – obilí vydrží zhruba ${duration(remaining)}.`,
+                  signature: `crop-${village.id}-${Math.ceil(remaining / 60)}`
+                });
+              }
+            }
+          }
         }
         for (const movement of list(village.movements)) {
           if (movement.direction === "incoming" && ["attack", "raid"].includes(movement.type)) {
@@ -687,7 +959,7 @@
         return;
       }
       if (!items.length) {
-        alerts.append(h("div", "alert-item good", h("span", "alert-icon", "✓"), h("div", "", h("strong", "", "Žádná kritická upozornění"), h("div", "small muted", "Stavební fronty jsou aktivní, sklady se brzy nepřeplní a nebyly zjištěny příchozí útoky."))));
+        alerts.append(h("div", "alert-item good", h("span", "alert-icon", "✓"), h("div", "", h("strong", "", "Žádná kritická upozornění"), h("div", "small muted", "Stavební fronty jsou aktivní, sklady se brzy nepřeplní, obilí nedochází a nebyly zjištěny příchozí útoky."))));
         return;
       }
       for (const item of items) {
@@ -713,7 +985,9 @@
       });
       meter.dataset.resourceMeter = "";
       const production = h("div", `overview-production number ${initial.production < 0 ? "negative" : "positive"}`, `${formatProduction(initial.production)}/h`);
-      cell.append(main, meter, production);
+      const eta = h("div", "overview-eta tiny muted", "");
+      eta.dataset.resourceEta = "";
+      cell.append(main, meter, production, eta);
       return cell;
     }
 
@@ -799,18 +1073,10 @@
         for (const item of recommendations) panel.append(optimizerRecommendation(item));
         const represented = new Set(recommendations.map(item => String(item.village_id)));
         const missing = list(appState.villages).filter(village => !represented.has(String(village.id)));
-        if (missing.length) {
-          const statuses = list(data.village_statuses);
-          if (statuses.length) {
-            for (const status of statuses) {
-              if (!represented.has(String(status.village_id))) panel.append(h("div", "tiny muted mt-2", `${text(status.village_name)}: ${text(status.reason, "Zatím bez vhodného kandidáta")}`));
-            }
-          } else {
-            panel.append(h("div", "tiny muted mt-2", `Zatím bez vhodného kandidátu: ${missing.map(village => text(village.name, `Vesnice ${village.id}`)).join(", ")}`));
-          }
-        }
+        // Per-village status notes are hidden to keep the overview compact.
       }
       const method = h("details", "optimizer-method", h("summary", "", "Metodika, omezení a stav expanze"));
+      method.hidden = true;
       method.append(h("div", "", h("strong", "", "Zdroj: "), text(data.source, "Přímé herní entity")));
       if (data.snapshot_sha256) method.append(h("div", "tiny muted", `Snapshot SHA-256: ${String(data.snapshot_sha256)} · ruleset: ${text(object(data.ruleset).id, "neznámý")}`));
       method.append(h("div", "", text(data.method, "Neznámé hodnoty se nedoplňují odhady.")));
@@ -921,7 +1187,6 @@
       }
       const blocked = future.filter(item => item.status === "unsupplied");
       if (blocked.length) panel.append(h("div", "tiny muted", `${blocked.length} budoucích staveb nelze z aktuálního snapshotu plně zásobit; nebyla pro ně vytvořena neúplná zásilka.`));
-      panel.append(h("div", "tiny muted", "Doporučení je pasivní; zásilky je potřeba odeslat ručně ve hře v uvedeném pořadí."));
       return panel;
     }
 
@@ -1118,16 +1383,623 @@
       wrapper.lastChild.lastChild.id = "debug-count";
       wrapper.append(h("div", "grid gap-2", ""));
       wrapper.lastChild.id = "debug-list";
-      content.append(wrapper);
+      const back = h("button", "button !min-h-[34px] !py-1 !px-3 text-sm mb-3", "← Zpět na přehled");
+      back.type = "button";
+      back.dataset.view = "overview";
+      content.append(back, wrapper);
       renderDebugList();
+    }
+
+    // ---------- Noční plán ----------
+    const NIGHT_STORAGE_KEY = "tk-night-wake-time";
+    const NIGHT_WAKE_DEFAULT = "07:00";
+    const NIGHT_PRESETS = ["05:00", "06:00", "07:00", "08:00", "09:00"];
+    const NIGHT_RISK = {
+      calm: { label: "V pohodě", tone: "good", detail: "Během noci by nemělo nic přetéct." },
+      warning: { label: "Pozor", tone: "warn", detail: "Něco by mohlo přetéct — plán to řeší." },
+      critical: { label: "Kritické", tone: "critical", detail: "Hrozí vyčerpání obilí nebo neřešené přetečení." }
+    };
+    const NIGHT_ICON_PATHS = {
+      moon: '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>',
+      alert: '<path d="M12 3.5 2.6 20h18.8L12 3.5Z"/><path d="M12 9.2v4.8"/><circle cx="12" cy="16.9" r=".7" fill="currentColor" stroke="none"/>',
+      check: '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.4 2.6 2.6 5-5.2"/>',
+      send: '<path d="M4 12h15"/><path d="m13.2 6 6 6-6 6"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.2v5.1l3.4 2"/>',
+      building: '<path d="M4 21V9.2L12 4l8 5.2V21"/><path d="M9.2 21v-6.8h5.6V21"/>',
+      shield: '<path d="M12 3 4.5 6v5.2c0 4.6 3.1 8.1 7.5 9.8 4.4-1.7 7.5-5.2 7.5-9.8V6L12 3Z"/>',
+      box: '<path d="m3.2 8 8.8-4.8L20.8 8v8L12 20.8 3.2 16V8Z"/><path d="m3.2 8 8.8 4.9L20.8 8"/><path d="M12 12.9v7.9"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.4"/><circle cx="12" cy="7.8" r=".7" fill="currentColor" stroke="none"/>',
+      refresh: '<path d="M20 11a8 8 0 0 0-14.7-4.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.7 4.3L20 16"/><path d="M20 20v-4h-4"/>'
+    };
+    let nightPlan = null;
+    let nightPlanLoading = false;
+    let nightPlanError = "";
+    let nightWakeText = NIGHT_WAKE_DEFAULT;
+    let nightWakeTs = null;
+    let nightPlanExpired = false;
+    let nightRefreshTimer = null;
+    let nightFetchSequence = 0;
+    let lastNightFetchMs = 0;
+
+    try {
+      const savedWake = window.localStorage.getItem(NIGHT_STORAGE_KEY);
+      if (savedWake && /^([01]?\d|2[0-3]):[0-5]\d$/.test(savedWake)) {
+        const parts = savedWake.split(":");
+        nightWakeText = `${String(Number(parts[0])).padStart(2, "0")}:${parts[1]}`;
+      }
+    } catch (_) {}
+
+    function nightPageVisible() {
+      return dashboardMode === "night" && selectedView === "overview" && !!document.getElementById("night-page");
+    }
+
+    function padTwo(value) { return String(value).padStart(2, "0"); }
+
+    function clockText(stamp) {
+      const value = finite(stamp, NaN);
+      if (!Number.isFinite(value) || value <= 0) return "—";
+      const moment = new Date(value * 1000);
+      return `${padTwo(moment.getHours())}:${padTwo(moment.getMinutes())}`;
+    }
+
+    function dayClockText(stamp, reference) {
+      const value = finite(stamp, NaN);
+      const base = finite(reference, Date.now() / 1000);
+      if (!Number.isFinite(value) || value <= 0) return "—";
+      const moment = new Date(value * 1000);
+      const ref = new Date(base * 1000);
+      if (moment.toDateString() === ref.toDateString()) return `dnes ${clockText(value)}`;
+      if (moment.toDateString() === new Date(ref.getTime() + 86400000).toDateString()) return `zítra ${clockText(value)}`;
+      return `${moment.getDate()}. ${moment.getMonth() + 1}. ${clockText(value)}`;
+    }
+
+    function relSpan(stamp, expiredText = "právě teď") {
+      const value = finite(stamp, NaN);
+      const node = h("span", "number", "");
+      attributes(node, { "data-countdown": finite(value, NaN), "data-expired": expiredText });
+      if (!Number.isFinite(value) || value <= 0) node.textContent = "čas není znám";
+      else if (value <= Date.now() / 1000) node.textContent = expiredText;
+      else node.textContent = duration(value - Date.now() / 1000);
+      return node;
+    }
+
+    function nightIcon(name, extraClass = "") {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.75");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("class", `night-icon${extraClass ? " " + extraClass : ""}`);
+      svg.innerHTML = NIGHT_ICON_PATHS[name] || NIGHT_ICON_PATHS.info;
+      return svg;
+    }
+
+    function resourceChips(resources, options = {}) {
+      const data = object(resources);
+      const wrapper = h("span", "resource-chips");
+      for (const key of RESOURCE_KEYS) {
+        const amount = finite(data[key]);
+        if (amount <= 0 && !options.zeros) continue;
+        wrapper.append(h("span", `resource-chip resource-${key}`, h("span", "resource-mark"), h("span", "number", formatNumber(amount))));
+      }
+      if (!wrapper.childNodes.length && options.emptyText) wrapper.append(h("span", "muted small", options.emptyText));
+      return wrapper;
+    }
+
+    function villageLink(id, label) {
+      const button = h("button", "link-button", text(label));
+      button.type = "button";
+      button.dataset.village = String(id);
+      return button;
+    }
+
+    function nightSection(title, subtitle, iconName, badgeText = "") {
+      const wrapper = h("section", "panel night-section");
+      const head = h("div", "night-section-head");
+      const titles = h("div", "min-w-0", h("h2", "night-section-title", iconName ? nightIcon(iconName) : null, title));
+      if (subtitle) titles.append(h("p", "night-section-sub", subtitle));
+      head.append(titles);
+      if (badgeText) head.append(h("span", "badge", badgeText));
+      wrapper.append(head);
+      return { wrapper, head };
+    }
+
+    function nightBanner(tone, title, detail) {
+      return h("div", `night-banner${tone ? " " + tone : ""}`, nightIcon(tone === "good" ? "check" : "alert"), h("div", "", h("strong", "", title), h("span", "", detail)));
+    }
+
+    function updateNightControls() {
+      const page = document.getElementById("night-page");
+      const input = document.getElementById("night-wake-input");
+      const title = document.getElementById("night-hero-title");
+      const meta = document.getElementById("night-wake-meta");
+      if (input && document.activeElement !== input) input.value = nightWakeText;
+      for (const button of document.querySelectorAll(".night-preset")) {
+        button.setAttribute("aria-pressed", String(button.dataset.wake === nightWakeText));
+      }
+      if (title) {
+        title.textContent = nightPlan
+          ? `Ráno v ${clockText(nightPlan.wake_time)}. O zbytek se postaráme.`
+          : "Kdy ráno vstáváš?";
+      }
+      if (meta) {
+        meta.replaceChildren();
+        if (nightPlanExpired && nightPlan) {
+          const next = h("button", "link-button", "Naplánovat další noc");
+          next.type = "button";
+          next.addEventListener("click", resetNightForNext);
+          meta.append(`Probuzení proběhlo v ${clockText(nightPlan.wake_time)}. `, next);
+        } else if (nightPlan) {
+          meta.append(`Probudíš se ${dayClockText(nightPlan.wake_time, nightPlan.generated_at)} · zbývá `, relSpan(nightPlan.wake_time, "teď"));
+        } else if (nightPlanLoading) {
+          meta.textContent = "Počítám čas probuzení…";
+        } else {
+          meta.textContent = "Zadej čas a plán se spočítá automaticky.";
+        }
+      }
+      if (page) page.dataset.wake = nightWakeText;
+    }
+
+    function setNightWake(value) {
+      const raw = String(value || "").trim();
+      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(raw)) return;
+      const parts = raw.split(":");
+      nightWakeText = `${padTwo(Number(parts[0]))}:${parts[1]}`;
+      try { window.localStorage.setItem(NIGHT_STORAGE_KEY, nightWakeText); } catch (_) {}
+      nightWakeTs = null;
+      nightPlanExpired = false;
+      nightPlanError = "";
+      nightPlan = null;
+      updateNightControls();
+      renderNightPlanBody();
+      loadNightPlan(false);
+    }
+
+    function resetNightForNext() {
+      nightWakeTs = null;
+      nightPlanExpired = false;
+      nightPlanError = "";
+      nightPlan = null;
+      updateNightControls();
+      renderNightPlanBody();
+      loadNightPlan(false);
+    }
+
+    function refreshNightPlan() {
+      if (nightPlanExpired) { resetNightForNext(); return; }
+      nightPlanError = "";
+      loadNightPlan(true);
+    }
+
+    async function loadNightPlan(silent = false) {
+      const sequence = ++nightFetchSequence;
+      nightPlanLoading = true;
+      if (!nightPlan) nightPlanError = "";
+      updateNightControls();
+      if (!nightPlan) renderNightPlanBody();
+      const params = new URLSearchParams();
+      const nowSeconds = Date.now() / 1000;
+      if (nightWakeTs && nightWakeTs > nowSeconds + 30) params.set("wake_ts", String(Math.round(nightWakeTs)));
+      else params.set("wake", nightWakeText);
+      try {
+        const response = await fetch(`/api/night-plan?${params.toString()}`, { cache: "no-store" });
+        let payload = null;
+        try { payload = await response.json(); } catch (_) {}
+        if (sequence !== nightFetchSequence) return;
+        if (!response.ok) {
+          const detail = payload && payload.detail ? String(payload.detail) : "Noční plán se nepodařilo načíst.";
+          if (response.status === 400 && nightWakeTs && Date.now() / 1000 >= nightWakeTs - 1) {
+            nightPlanExpired = true;
+          } else {
+            nightPlanError = detail;
+            if (!nightPlan) nightPlan = null;
+          }
+          return;
+        }
+        nightPlan = payload;
+        nightWakeTs = finite(payload.wake_time, 0) || null;
+        nightPlanExpired = false;
+        nightPlanError = "";
+        lastNightFetchMs = Date.now();
+      } catch (_) {
+        if (sequence === nightFetchSequence) nightPlanError = "Nepodařilo se spojit s lokálním serverem.";
+      } finally {
+        if (sequence === nightFetchSequence) {
+          nightPlanLoading = false;
+          if (nightPageVisible()) {
+            updateNightControls();
+            renderNightPlanBody();
+          }
+        }
+      }
+    }
+
+    function scheduleNightPlanRefresh() {
+      if (dashboardMode !== "night" || selectedView !== "overview" || nightPlanExpired) return;
+      window.clearTimeout(nightRefreshTimer);
+      nightRefreshTimer = window.setTimeout(() => {
+        nightRefreshTimer = null;
+        if (dashboardMode === "night" && selectedView === "overview" && !nightPlanExpired && !nightPlanLoading) {
+          loadNightPlan(true);
+        }
+      }, 6000);
+    }
+
+    function renderNightPlanBody() {
+      const body = document.getElementById("night-plan-body");
+      if (!body) return;
+      body.replaceChildren();
+      if (nightPlanError && !nightPlan) {
+        const retry = h("button", "button button-primary", "Zkusit znovu");
+        retry.type = "button";
+        retry.addEventListener("click", () => { nightPlanError = ""; loadNightPlan(false); });
+        body.append(h("div", "panel night-error", h("div", "", h("strong", "", "Noční plán se nepodařilo načíst"), h("div", "small muted mt-1", nightPlanError)), retry));
+        return;
+      }
+      if (!nightPlan) {
+        if (nightPlanLoading) {
+          const loading = h("div", "panel night-loading");
+          loading.append(h("div", "small muted", "Počítám noční plán z aktuálních dat ze hry…"));
+          loading.append(h("div", "night-skeleton tall"), h("div", "night-skeleton"), h("div", "night-skeleton"), h("div", "night-skeleton"));
+          body.append(loading);
+        } else {
+          body.append(h("div", "panel empty", "Zadej čas probuzení a dashboard spočítá noční plán."));
+        }
+        return;
+      }
+      const plan = nightPlan;
+      const summary = object(plan.summary);
+      if (nightPlanExpired) body.append(nightBanner("good", "Dobré ráno", `Probuzení proběhlo v ${clockText(plan.wake_time)}. Níže je ranní briefing z posledního nočního plánu.`));
+      if (plan.data_stale) body.append(nightBanner("", "Data nejsou čerstvá", "Poslední paket ze hry je starší než 15 minut. Obnov hru, aby plán vycházel z aktuálního stavu."));
+      if (nightPlanError) body.append(nightBanner("critical", "Aktualizace se nezdařila", nightPlanError));
+      if (plan.status !== "calculated" && plan.status !== "insufficient_data") body.append(nightBanner("", "Plán je neúplný", list(plan.issues)[0] || "Některá data vesnic nejsou úplná; dotčené vesnice jsou označené."));
+
+      if (!list(plan.villages).length) {
+        body.append(h("div", "panel empty", h("strong", "", "Zatím nemám data ze hry"), h("p", "small mt-2", "Spusť read-only userscript ve hře a počkej na první paket. Pak zadej čas probuzení a plán se spočítá sám.")));
+        body.append(renderNightLimitations(plan));
+        return;
+      }
+
+      const risk = NIGHT_RISK[summary.risk_level] || NIGHT_RISK.calm;
+      const stats = h("div", "night-stats");
+      stats.append(nightStat("Stav noci", "moon", risk.label, summary.risk_level === "calm" ? risk.detail : `Bez zásahu: ${formatNumber(summary.baseline_lost_total)} · s plánem: ${formatNumber(summary.plan_lost_total)}`, risk.tone));
+      stats.append(nightStat("Zachráněno", "shield", summary.saved_total > 0 ? `+${formatNumber(summary.saved_total)}` : "0", summary.baseline_lost_total > 0 ? `Z přetečení bez zásahu (${formatNumber(summary.baseline_lost_total)} surovin)` : "Přes noc nic nepřeteče", summary.saved_total > 0 ? "good" : ""));
+      stats.append(nightStat("Přetečení", "box", summary.overflow_risk_count > 0 ? `${formatNumber(summary.resolved_overflow_count)} / ${formatNumber(summary.overflow_risk_count)}` : "0", summary.overflow_risk_count > 0 ? (summary.residual_overflow_count > 0 ? `Vyřešeno ${formatNumber(summary.resolved_overflow_count)}, zbývá ${formatNumber(summary.residual_overflow_count)}` : "Všechna rizika pokrytá plánem") : "Všechny sklady v bezpečí", summary.residual_overflow_count > 0 ? "warn" : "good"));
+      stats.append(nightStat("Zásilky", "send", summary.shipments_count > 0 ? formatNumber(summary.shipments_count) : "0", summary.shipments_count > 0 ? `${formatNumber(summary.merchants_used)} obchodníků · odeslat před spaním` : "Žádné zásilky nejsou potřeba", summary.shipments_count > 0 ? "accent" : ""));
+      const nightSubParts = [];
+      if (summary.buildings_completing) nightSubParts.push(`${formatNumber(summary.buildings_completing)} dokončených staveb`);
+      if (summary.waiting_loops_expected) nightSubParts.push(`${formatNumber(summary.waiting_loops_expected)}× Vyčkávací smyčka`);
+      if (summary.waiting_suggestions) nightSubParts.push(`${formatNumber(summary.waiting_suggestions)} návrh smyčky`);
+      if (summary.crop_shortages) nightSubParts.push(`${formatNumber(summary.crop_shortages)}× obilí`);
+      const nightTotal = finite(summary.buildings_completing) + finite(summary.waiting_loops_expected) + finite(summary.waiting_suggestions);
+      stats.append(nightStat("V noci", "building", formatNumber(nightTotal), nightSubParts.join(" · ") || "Žádné naplánované stavby", "accent"));
+      body.append(stats);
+
+      const layout = h("div", "night-layout");
+      const mainColumn = h("div", "night-col");
+      const sideColumn = h("div", "night-col");
+      mainColumn.append(renderNightBeforeSleep(plan));
+      mainColumn.append(renderNightTimeline(plan));
+      sideColumn.append(renderNightMorning(plan));
+      layout.append(mainColumn, sideColumn);
+      body.append(layout);
+
+      body.append(renderNightVillages(plan));
+      body.append(renderNightLimitations(plan));
+    }
+
+    function nightStat(label, iconName, value, sub, tone = "") {
+      const card = h("div", `panel night-stat${tone ? " tone-" + tone : ""}`);
+      card.append(h("div", "night-stat-label", nightIcon(iconName), label));
+      card.append(h("div", "night-stat-value", value));
+      card.append(h("div", "night-stat-sub", sub));
+      return card;
+    }
+
+    function renderNightBeforeSleep(plan) {
+      const items = list(plan.before_sleep);
+      const actions = items.filter(item => ["overflow", "crop_rescue", "waiting_loop_add", "start_build_now", "free_finish"].includes(item.type));
+      const automatic = items.filter(item => item.type === "waiting_loop_auto");
+      const actionWord = actions.length === 1 ? "krok" : (actions.length >= 2 && actions.length <= 4 ? "kroky" : "kroků");
+      const { wrapper } = nightSection("Před spaním", "Udělej tyto kroky ručně ve hře, než půjdeš spát.", "moon", actions.length ? `${actions.length} ${actionWord}` : "Připraveno");
+      if (!actions.length) {
+        const detail = automatic.length
+          ? "O zbytek se automaticky postará Vyčkávací smyčka a stavební fronty."
+          : "Během noci by ti nemělo nic přetéct ani dojít.";
+        wrapper.append(h("div", "night-calm", nightIcon("check"), h("div", "", h("strong", "", "Máš hotovo — jen jdi spát."), h("span", "", detail))));
+      } else {
+        const actionList = h("div", "night-actions");
+        actions.forEach((item, index) => actionList.append(nightActionCard(item, index + 1, plan)));
+        wrapper.append(actionList);
+      }
+      if (automatic.length) {
+        const box = h("div", "night-auto-box", h("div", "night-auto-title", nightIcon("clock"), "Automaticky přes noc"));
+        const autoList = h("div", "night-auto-list");
+        for (const item of automatic) {
+          autoList.append(h("div", "night-auto-item", h("span", "night-time-pill", clockText(item.expected_start)), h("span", "", text(item.message, ""))));
+        }
+        box.append(autoList);
+        wrapper.append(box);
+      }
+      return wrapper;
+    }
+
+    function nightActionCard(item, index, plan) {
+      const card = h("article", "night-action");
+      card.dataset.actionType = item.type;
+      card.classList.add(`priority-${item.priority || "normal"}`);
+      card.append(h("div", "night-action-index number", String(index)));
+      const main = h("div", "night-action-main");
+      const side = h("div", "night-action-side");
+      if (["overflow", "crop_rescue"].includes(item.type)) {
+        main.append(h("div", "night-action-kicker", item.type === "crop_rescue" ? "Nouzová zásilka obilí" : "Přeprava obchodníky"));
+        main.append(h("div", "night-action-title", villageLink(item.source_id, item.source_name), " → ", villageLink(item.destination_id, item.destination_name)));
+        main.append(h("div", "night-action-detail", resourceChips(item.resources)));
+        const meta = h("div", "night-action-meta");
+        meta.append(h("span", "", "Odeslat teď před spaním"));
+        meta.append(h("span", "", `${formatNumber(item.merchants)} obch. · nosnost ${formatNumber(item.carry)}`));
+        meta.append(h("span", "", `Příjezd ${dayClockText(item.arrival_time, plan.generated_at)} · za `, relSpan(item.arrival_time, "právě teď")));
+        if (finite(item.return_time) > finite(item.arrival_time)) meta.append(h("span", "", `Obchodníci zpět ${dayClockText(item.return_time, plan.generated_at)}`));
+        main.append(meta);
+        main.append(h("div", "night-action-detail", text(item.reason, "")));
+        const saved = item.type === "crop_rescue" ? finite(object(item.rescued).crop) : Object.values(object(item.saves)).reduce((sum, value) => sum + finite(value), 0);
+        if (saved > 0) side.append(h("span", "night-save-badge", item.type === "crop_rescue" ? `Obilí +${formatNumber(saved)}` : `+${formatNumber(saved)} zachráněno`));
+        side.append(h("span", `badge ${item.priority === "critical" ? "badge-critical" : "badge-warning"}`, item.priority === "critical" ? "Priorita" : "Před spaním"));
+      } else if (item.type === "waiting_loop_add") {
+        const from = Math.max(0, finite(item.target_level) - 1);
+        main.append(h("div", "night-action-kicker", "Vyčkávací smyčka"));
+        main.append(h("div", "night-action-title", `Přidej do smyčky: ${text(item.building_name)} ${from} → ${formatNumber(item.target_level)}`));
+        main.append(h("div", "night-action-detail", resourceChips(item.costs)));
+        const meta = h("div", "night-action-meta");
+        if (finite(item.expected_start) <= Date.now() / 1000 + 60) {
+          meta.append(h("span", "", "Spustí se hned po přidání"));
+        } else {
+          meta.append(h("span", "", `Spustí se automaticky ${dayClockText(item.expected_start, plan.generated_at)} · za `, relSpan(item.expected_start, "teď")));
+        }
+        if (finite(item.expected_finish) > 0) meta.append(h("span", "", `Dokončení ${dayClockText(item.expected_finish, plan.generated_at)}`));
+        main.append(meta);
+        main.append(h("div", "night-action-detail", `${text(item.village_name)}: po uvolnění fronty se stavba rozjede sama, i když budeš spát.`));
+        side.append(h("span", "badge badge-good", "Návrh"));
+      } else if (item.type === "start_build_now") {
+        main.append(h("div", "night-action-kicker", "Stavba před spaním"));
+        main.append(h("div", "night-action-title", `Spusť ${text(item.building_name)} ${formatNumber(item.queued_level)} → ${formatNumber(item.target_level)}`));
+        main.append(h("div", "night-action-detail", resourceChips(item.costs)));
+        const meta = h("div", "night-action-meta", h("span", "", `${text(item.village_name)} · fronta je volná`));
+        if (finite(item.expected_finish) > 0) meta.append(h("span", "", `Dokončení ${dayClockText(item.expected_finish, plan.generated_at)}`));
+        main.append(meta);
+        main.append(h("div", "night-action-detail", "Spotřebuje suroviny ještě před spaním a rozjede ekonomiku."));
+        side.append(h("span", "badge badge-good", "Stavba"));
+      } else if (item.type === "free_finish") {
+        main.append(h("div", "night-action-kicker", "Okamžité dokončení zdarma"));
+        main.append(h("div", "night-action-title", `Dokonči zdarma ${text(item.building_name)}`));
+        const meta = h("div", "night-action-meta");
+        meta.append(h("span", "", `${text(item.village_name)} · zbývá `, relSpan(item.finish_time, "právě teď")));
+        meta.append(h("span", "", "Okno do 5 minut před dokončením"));
+        main.append(meta);
+        side.append(h("span", "badge badge-good", "Zdarma"));
+      }
+      card.append(main, side);
+      return card;
+    }
+
+    function renderNightTimeline(plan) {
+      const events = list(plan.timeline);
+      const { wrapper } = nightSection("Průběh noci", "Chronologicky od teď do probuzení.", "clock", `${events.length} událostí`);
+      if (!events.length) {
+        wrapper.append(h("div", "empty small", "V tomto horizontu nejsou žádné naplánované události."));
+        return wrapper;
+      }
+      const timeline = h("ol", "night-timeline");
+      for (const event of events) {
+        const item = h("li", `night-event severity-${text(event.severity, "info")}${event.kind === "wake" ? " is-wake" : ""}`);
+        item.dataset.kind = text(event.kind, "other");
+        item.append(
+          h("div", "night-event-time", clockText(event.time)),
+          h("div", "night-event-dot"),
+          h("div", "", h("div", "night-event-title", text(event.title, "")), h("div", "night-event-detail", text(event.detail, "")))
+        );
+        timeline.append(item);
+      }
+      wrapper.append(timeline);
+      return wrapper;
+    }
+
+    function renderNightMorning(plan) {
+      const items = list(plan.morning);
+      const urgent = items.filter(item => ["critical", "warning", "action"].includes(item.severity)).length;
+      const { wrapper } = nightSection("Ranní briefing", "Co tě čeká, až se probudíš.", "check", urgent ? `${urgent}× k řešení` : "V klidu");
+      if (!items.length) {
+        wrapper.append(h("div", "night-calm", nightIcon("check"), h("div", "", h("strong", "", "Žádné naléhavé kroky."), h("span", "", "Po probuzení jen zkontroluj stavební fronty a obchodníky."))));
+        return wrapper;
+      }
+      const listNode = h("div", "morning-list");
+      for (const item of items) {
+        const iconName = ["critical", "warning"].includes(item.severity) ? "alert" : item.severity === "action" ? "send" : "info";
+        const row = h("div", `morning-item severity-${text(item.severity, "info")}`);
+        row.dataset.kind = text(item.kind, "info");
+        row.append(h("span", "morning-item-icon", nightIcon(iconName)), h("div", "", h("div", "morning-item-title", text(item.title, "")), h("div", "morning-item-detail", text(item.detail, ""))));
+        listNode.append(row);
+      }
+      wrapper.append(listNode);
+      return wrapper;
+    }
+
+    function extraRow(iconName, content) {
+      return h("div", "night-village-extra-row", nightIcon(iconName), h("span", "", content));
+    }
+
+    function nightResourceRow(key, info, plan) {
+      const capacity = finite(info.wake_capacity);
+      const wakeAmount = finite(info.wake_amount);
+      const percent = capacity > 0 ? Math.max(0, Math.min(100, wakeAmount / capacity * 100)) : 0;
+      const danger = finite(info.loss_with_plan) > 0 || (capacity > 0 && wakeAmount >= capacity - 1 && finite(info.wake_rate) > 0);
+      const row = h("div", `night-res-row resource-${key}${danger ? " resource-overflow" : ""}`);
+      row.append(h("div", "night-res-name", h("span", "resource-mark"), RESOURCE_NAMES[key]));
+      const main = h("div", "night-res-main");
+      main.append(h("div", "night-res-values",
+        h("span", "number", formatNumber(info.start)),
+        h("span", "", h("span", "night-res-arrow", "→"), h("span", "number", formatNumber(wakeAmount)), h("span", "muted", ` / ${capacity > 0 ? formatNumber(capacity) : "?"}`))
+      ));
+      const meter = attributes(h("div", "meter", h("div", "meter-fill")), {
+        role: "progressbar", "aria-label": `${RESOURCE_NAMES[key]} po probuzení`,
+        "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(percent))
+      });
+      meter.firstChild.style.width = `${percent}%`;
+      main.append(meter);
+      row.append(main, h("div", "night-res-side", `${decimalFormatter.format(percent)} %`, h("div", "", `${formatProduction(info.rate)}/h`)));
+      const notes = [];
+      if (finite(info.loss_without_action) > 0) {
+        if (finite(info.loss_with_plan) > 0) {
+          notes.push({ tone: "warn", text: `Bez plánu přetéká od ${clockText(info.first_overflow_time)} (−${formatNumber(info.loss_without_action)}); zbývá ztráta ~${formatNumber(info.loss_with_plan)}.` });
+        } else {
+          notes.push({ tone: "good", text: `Bez plánu by přeteklo od ${clockText(info.first_overflow_time)} (−${formatNumber(info.loss_without_action)}); plán to řeší.` });
+        }
+      } else if (finite(info.loss_with_plan) > 0) {
+        notes.push({ tone: "warn", text: `Přetéká od ${clockText(info.first_overflow_with_plan_time)} · ztráta ~${formatNumber(info.loss_with_plan)}.` });
+      }
+      if (finite(info.sent) > 0) notes.push({ tone: "good", text: `Odešleš ${formatNumber(info.sent)} před spaním.` });
+      const incoming = finite(info.received) + finite(info.incoming_trades);
+      if (incoming > 0) notes.push({ tone: "", text: `Přijde +${formatNumber(incoming)}${finite(info.received) > 0 && finite(info.incoming_trades) > 0 ? " (plánovaná zásilka + pohyb ze hry)" : ""}.` });
+      if (key === "crop") {
+        if (finite(info.depletion_time) > 0) notes.push({ tone: "danger", text: `Obilí dojde kolem ${clockText(info.depletion_time)}.` });
+        else if (finite(info.depletion_time_without_action) > 0) notes.push({ tone: "good", text: `Bez plánu by obilí došlo kolem ${clockText(info.depletion_time_without_action)}; plán to řeší.` });
+      }
+      const afterWakeRaw = info.overflow_after_wake_seconds;
+      const afterWake = afterWakeRaw === null || afterWakeRaw === undefined ? NaN : finite(afterWakeRaw, NaN);
+      if (Number.isFinite(afterWake) && afterWake >= 0 && afterWake <= 7200 && finite(info.wake_amount) > 0) {
+        notes.push({ tone: "warn", text: afterWake <= 1 ? "Po probuzení je sklad plný a přetéká." : `Po probuzení přeteče za ${duration(afterWake)}.` });
+      }
+      for (const note of notes) row.append(h("div", `night-res-note${note.tone ? " " + note.tone : ""}`, note.text));
+      return row;
+    }
+
+    function nightVillageCard(village, plan) {
+      const card = h("article", "night-village");
+      const head = h("div", "night-village-head");
+      const merchants = object(village.merchants);
+      const metaParts = [coordinates(village)];
+      if (Object.keys(merchants).length) metaParts.push(`${formatNumber(merchants.free)}/${formatNumber(merchants.total)} obchodníků`);
+      head.append(h("div", "min-w-0", h("div", "night-village-name", villageLink(village.id, village.name)), h("div", "night-village-meta", metaParts.join(" · "))));
+      if (village.status !== "calculated") {
+        head.append(h("span", "badge badge-warning", "Neúplná data"));
+        card.append(head, h("div", "empty small", text(village.reason, "Data této vesnice nejsou úplná.")));
+        return card;
+      }
+      const resources = object(village.resources);
+      const hasResidual = RESOURCE_KEYS.some(key => finite(object(resources[key]).loss_with_plan) > 0 || finite(object(resources[key]).depletion_time) > 0);
+      const hasSolved = RESOURCE_KEYS.some(key => finite(object(resources[key]).loss_without_action) > 0) && !hasResidual;
+      const badgeRow = h("div", "flex flex-wrap gap-1 justify-end");
+      if (hasResidual) badgeRow.append(h("span", "badge badge-warning", "Pozor"));
+      else if (hasSolved) badgeRow.append(h("span", "badge badge-good", "Vyřešeno"));
+      const waiting = village.waiting_loop;
+      if (waiting && ["expected", "suggested_auto_start"].includes(waiting.status)) badgeRow.append(h("span", "badge badge-good", "Smyčka jede"));
+      if (badgeRow.childNodes.length) head.append(badgeRow);
+      card.append(head);
+
+      const rows = h("div", "night-res-list");
+      for (const key of RESOURCE_KEYS) rows.append(nightResourceRow(key, object(resources[key]), plan));
+      card.append(rows);
+
+      const extras = h("div", "night-village-extra");
+      if (waiting) {
+        const from = Math.max(0, finite(waiting.target_level) - 1);
+        if (waiting.status === "expected") {
+          const finish = finite(waiting.finish_time) > 0
+            ? (finite(waiting.finish_time) <= finite(plan.wake_time) ? `dokončí ${clockText(waiting.finish_time)}` : `dokončí po probuzení ${clockText(waiting.finish_time)}`)
+            : "";
+          extras.append(extraRow("clock", `Vyčkávací smyčka: ${waiting.building_name} ${from} → ${formatNumber(waiting.target_level)} se spustí v ${clockText(waiting.start_time)}${finish ? `, ${finish}` : ""}.`));
+        } else if (waiting.status === "suggested_auto_start") {
+          extras.append(extraRow("clock", `Návrh: přidat ${waiting.building_name} ${from} → ${formatNumber(waiting.target_level)} do Vyčkávací smyčky — spustí se v ${clockText(waiting.start_time)}.`));
+        } else {
+          const eta = finite(waiting.after_wake_start_estimate) > 0 ? `odhad startu ${dayClockText(waiting.after_wake_start_estimate, plan.wake_time)}` : "suroviny zatím nestačí";
+          extras.append(extraRow("clock", `Vyčkávací smyčka čeká: ${waiting.building_name} ${from} → ${formatNumber(waiting.target_level)} (${eta}).`));
+        }
+      }
+      const overdueEvents = list(village.queue_events).filter(event => !event.within_horizon);
+      if (overdueEvents.length) {
+        const first = overdueEvents[0];
+        extras.append(extraRow("building", `Po probuzení běží: ${first.building_name} ${formatNumber(first.target_level)} do ${clockText(first.time)}.`));
+      }
+      if (extras.childNodes.length) card.append(extras);
+      return card;
+    }
+
+    function renderNightVillages(plan) {
+      const villages = list(plan.villages);
+      const { wrapper } = nightSection("Přehled vesnic do rána", "Aktuální zásoby → odhad po probuzení s naplánovanými zásilkami.", "box", `${villages.length} vesnic`);
+      const grid = h("div", "night-village-grid");
+      for (const village of villages) grid.append(nightVillageCard(village, plan));
+      wrapper.append(grid);
+      return wrapper;
+    }
+
+    function renderNightLimitations(plan) {
+      const details = h("details", "panel night-limitations");
+      details.hidden = true;
+      const summary = h("summary", "", `Jak se plán počítá & omezení · vypočteno ${clockText(plan.generated_at)}`);
+      details.append(summary);
+      const listNode = h("ul", "");
+      for (const item of list(plan.limitations)) listNode.append(h("li", "", text(item)));
+      details.append(listNode);
+      for (const issue of list(plan.issues)) details.append(h("div", "issue", text(issue)));
+      return details;
+    }
+
+    function renderNightPage() {
+      const page = h("div", "night-page");
+      page.id = "night-page";
+      const hero = h("section", "panel night-hero");
+      const copy = h("div", "night-hero-copy");
+      copy.append(
+        h("div", "night-eyebrow", nightIcon("moon"), "Noční plán"),
+        h("h2", "", "Kdy ráno vstáváš?"),
+        h("p", "", "Zadej čas probuzení. Dashboard spočítá, co udělat před spaním, aby ti nepřetekly sklady nebo nedošlo obilí, co se v noci dokončí automaticky a s čím začít po probuzení.")
+      );
+      copy.firstChild.nextSibling.id = "night-hero-title";
+      const controls = h("div", "night-controls");
+      const label = h("label", "night-control-label", "Vstávám v");
+      label.htmlFor = "night-wake-input";
+      const input = attributes(h("input", "night-time-input"), {
+        id: "night-wake-input", type: "time", step: "300", value: nightWakeText,
+        inputmode: "numeric", "aria-label": "Čas probuzení"
+      });
+      input.addEventListener("change", () => setNightWake(input.value));
+      const presets = h("div", "night-presets");
+      for (const preset of NIGHT_PRESETS) {
+        const button = h("button", "night-preset number", preset);
+        button.type = "button";
+        button.dataset.wake = preset;
+        button.addEventListener("click", () => setNightWake(preset));
+        presets.append(button);
+      }
+      const meta = h("div", "night-wake-meta");
+      meta.id = "night-wake-meta";
+      const refresh = h("button", "night-refresh", nightIcon("refresh"), "Přepočítat");
+      refresh.type = "button";
+      refresh.id = "night-refresh-button";
+      refresh.addEventListener("click", refreshNightPlan);
+      const footer = h("div", "night-control-footer", h("span", "", "Plán se sám aktualizuje s novými daty."), refresh);
+      controls.append(label, input, presets, meta, footer);
+      hero.append(copy, controls);
+      const body = h("div", "night-body");
+      body.id = "night-plan-body";
+      page.append(hero, body);
+      content.append(page);
+      updateNightControls();
+      renderNightPlanBody();
+      if (!nightPlan && !nightPlanLoading && !nightPlanError) loadNightPlan(false);
     }
 
     function render() {
       const villages = list(appState.villages);
       if (selectedView === "village" && !villages.some(village => String(village.id) === String(selectedVillageId))) selectedView = "overview";
       const showUnits = dashboardMode === "units" && selectedView !== "debug";
+      const showNight = dashboardMode === "night" && selectedView === "overview";
       dashboardModeBar.hidden = selectedView === "debug";
-      accountSummary.hidden = showUnits;
+      accountSummary.hidden = showUnits || showNight;
       unitAccountSummary.hidden = !showUnits;
       for (const button of dashboardModeBar.querySelectorAll("[data-dashboard-mode]")) button.setAttribute("aria-pressed", String(button.dataset.dashboardMode === dashboardMode));
       renderAccountUnitSummary();
@@ -1138,7 +2010,8 @@
         const village = villageById(selectedVillageId);
         if (village) renderVillage(village);
         else renderOverview();
-      } else renderOverview();
+      } else if (dashboardMode === "night") renderNightPage();
+      else renderOverview();
       lastAlertSignature = "";
       tick();
     }
@@ -1156,8 +2029,12 @@
       const freeSignature = freeItems.join("|");
       if (freeSignature !== lastFreeFinishSignature) {
         lastFreeFinishSignature = freeSignature;
-        render();
-        return;
+        if (dashboardMode === "night" && selectedView === "overview" && document.getElementById("night-page")) {
+          scheduleNightPlanRefresh();
+        } else {
+          render();
+          return;
+        }
       }
       updateStockTotals(now);
       for (const card of content.querySelectorAll("[data-resource]")) {
@@ -1190,6 +2067,31 @@
           else if (resource.capacity <= 0) countdownNode.textContent = "Kapacita skladu není známa";
           else countdownNode.textContent = "Zásoby se nenaplňují";
         }
+        const etaNode = card.querySelector("[data-resource-eta]");
+        if (etaNode) {
+          let etaText = "";
+          let etaClass = "overview-eta tiny muted";
+          if (resource.capacity > 0 && resource.production > 0) {
+            if (resource.amount >= resource.capacity) {
+              etaText = key === "crop" ? "Sýpka plná" : "Sklad plný";
+              etaClass = "overview-eta tiny eta-danger";
+            } else {
+              const secondsToFull = (resource.capacity - resource.amount) * 3600 / resource.production;
+              if (secondsToFull < 43200) {
+                etaText = `Plné za ${duration(secondsToFull)}`;
+                etaClass = `overview-eta tiny ${secondsToFull < 7200 ? "eta-danger" : "eta-warn"}`;
+              }
+            }
+          } else if (resource.production < 0 && resource.amount > 0) {
+            const secondsToEmpty = resource.amount * 3600 / -resource.production;
+            if (secondsToEmpty < 43200) {
+              etaText = `Prázdné za ${duration(secondsToEmpty)}`;
+              etaClass = `overview-eta tiny ${secondsToEmpty < 7200 ? "eta-danger" : "eta-warn"}`;
+            }
+          }
+          if (etaNode.textContent !== etaText) etaNode.textContent = etaText;
+          if (etaNode.className !== etaClass) etaNode.className = etaClass;
+        }
       }
       for (const timer of content.querySelectorAll("[data-countdown]")) {
         const finish = finite(timer.dataset.countdown, NaN);
@@ -1197,17 +2099,30 @@
         else if (finish <= now) timer.textContent = timer.dataset.expired || "00:00:00 – čekám na aktualizaci";
         else timer.textContent = duration(finish - now);
       }
+      if (dashboardMode === "night" && selectedView === "overview" && nightPlan && !nightPlanExpired && now >= finite(nightPlan.wake_time, Infinity)) {
+        nightPlanExpired = true;
+        window.clearTimeout(nightRefreshTimer);
+        nightRefreshTimer = null;
+        updateNightControls();
+        renderNightPlanBody();
+      }
+      if (nightPageVisible() && nightPlan && !nightPlanExpired && !nightPlanLoading && lastNightFetchMs > 0 && Date.now() - lastNightFetchMs > 600000) {
+        loadNightPlan(true);
+      }
       renderAlerts(now);
     }
 
     function selectDashboardMode(mode) {
-      if (!["resources", "units"].includes(mode) || mode === dashboardMode) return;
+      if (!["resources", "units", "night"].includes(mode) || mode === dashboardMode) return;
       dashboardMode = mode;
+      if (mode === "night" && selectedView === "village") selectedView = "overview";
       render();
+      if (mode === "night" && nightPlan && !nightPlanExpired) scheduleNightPlanRefresh();
     }
 
     function selectVillage(id) {
       if (!villageById(id)) return;
+      if (dashboardMode === "night") dashboardMode = "resources";
       selectedVillageId = String(id);
       selectedView = "village";
       render();
@@ -1233,7 +2148,13 @@
         optimizer: { ...EMPTY_STATE.optimizer, ...object(incoming.optimizer) },
         stats: { ...EMPTY_STATE.stats, ...object(incoming.stats), total_production: { ...EMPTY_STATE.stats.total_production, ...object(object(incoming.stats).total_production) } }
       };
-      render();
+      if (dashboardMode === "night" && selectedView === "overview" && document.getElementById("night-page")) {
+        updateSummary();
+        renderAlerts(Date.now() / 1000);
+        scheduleNightPlanRefresh();
+      } else {
+        render();
+      }
     }
 
     function setConnection(connected) {
@@ -1308,7 +2229,7 @@
 
     async function loadUnitCatalog() {
       try {
-        const response = await fetch("/static/units/units.json", { cache: "force-cache" });
+        const response = await fetch("/static/units/units.json", { cache: "no-store" });
         if (!response.ok) throw new Error("Katalog jednotek není dostupný");
         const catalog = await response.json();
         const tribes = Object.values(object(catalog && typeof catalog === "object" && !Array.isArray(catalog) ? catalog.tribes : {}));
@@ -1350,7 +2271,18 @@
       const villageButton = event.target.closest("[data-village]");
       if (villageButton) { selectVillage(villageButton.dataset.village); return; }
       const viewButton = event.target.closest("[data-view]");
-      if (viewButton) selectView(viewButton.dataset.view);
+      if (viewButton) {
+        const menu = viewButton.closest("details");
+        if (menu) menu.open = false;
+        selectView(viewButton.dataset.view);
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && selectedView !== "overview") {
+        const menu = document.querySelector(".header-menu[open]");
+        if (menu) { menu.open = false; return; }
+        selectView("overview");
+      }
     });
     mockButton.addEventListener("click", () => runAction("/api/mock", "Načtení ukázkových dat nahradí všechna aktuálně uložená data. Pokračovat?", "Ukázková data byla úspěšně načtena."));
     resetButton.addEventListener("click", () => runAction("/api/reset", "Opravdu chcete trvale vymazat všechna uložená data z lokální databáze?", "Všechna uložená data byla vymazána."));
